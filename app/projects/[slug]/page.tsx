@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Github, ExternalLink } from "lucide-react"; // Kita butuh install icon pack ini
 import rehypePrettyCode from "rehype-pretty-code";
+import remarkGfm from "remark-gfm"; // <--- Tabel & fitur GFM
 
 const prettyCodeOptions = {
   theme: "github-dark",
@@ -70,6 +71,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           source={project.content}
           options={{
             mdxOptions: {
+              // remark-gfm: wajib untuk tabel, strikethrough, dan autolink (fitur GFM)
+              remarkPlugins: [remarkGfm],
               // @ts-ignore
               rehypePlugins: [[rehypePrettyCode, prettyCodeOptions]],
             },

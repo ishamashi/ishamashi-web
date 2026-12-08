@@ -2,6 +2,7 @@ import { getBlogPosts } from "@/lib/blog";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { notFound } from "next/navigation";
 import rehypePrettyCode from "rehype-pretty-code"; // <--- Import ini
+import remarkGfm from "remark-gfm"; // <--- Tabel & fitur GFM
 
 // Komponen kustom untuk MDX (biar lu bisa styling elemen spesifik nanti)
 const components = {
@@ -52,6 +53,8 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
           source={post.content}
           options={{
             mdxOptions: {
+              // remark-gfm: wajib untuk tabel, strikethrough, dan autolink (fitur GFM)
+              remarkPlugins: [remarkGfm],
               // @ts-ignore - kadang typescript rewel sama tipe plugin, ignore aja aman
               rehypePlugins: [[rehypePrettyCode, prettyCodeOptions]],
             },
