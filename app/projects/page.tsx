@@ -3,10 +3,13 @@ import { getProjects } from "@/lib/projects";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowUpRight, Rocket, Building2, Globe, Cpu } from "lucide-react";
+import { absoluteUrl } from "@/lib/seo";
 
 export const metadata = {
-  title: "Projects - Icho Ishamashi",
-  description: "A curated list of my engineering ventures and professional work.",
+  title: "Projects",
+  description:
+    "Kumpulan proyek dan studi kasus rekayasa perangkat lunak Icho Ishamashi.",
+  alternates: { canonical: absoluteUrl("/projects") },
 };
 
 // Helper untuk nampilin icon berdasarkan kategori

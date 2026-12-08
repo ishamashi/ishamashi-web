@@ -2,10 +2,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Briefcase, MapPin, Download, Languages, Mail, Building2, Rocket } from "lucide-react";
+import { absoluteUrl } from "@/lib/seo";
 
 export const metadata = {
-  title: "About - Icho Ishamashi",
-  description: "Engineering Lead & Technical Consultant background.",
+  title: "About",
+  description:
+    "Latar belakang Icho Ishamashi sebagai Engineering Lead dan Technical Consultant.",
+  alternates: { canonical: absoluteUrl("/about") },
 };
 
 export default function AboutPage() {

@@ -1,8 +1,48 @@
 import { getBlogPosts } from "@/lib/blog";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { SITE_NAME, SITE_URL, absoluteUrl, toIsoDate } from "@/lib/seo";
 import rehypePrettyCode from "rehype-pretty-code"; // <--- Import ini
 import remarkGfm from "remark-gfm"; // <--- Tabel & fitur GFM
+
+type BlogParams = { params: Promise<{ slug: string }> };
+
+// SEO per artikel: tanpa ini semua artikel mewarisi judul root layout,
+// sehingga mesin pencari melihat semua halaman sebagai halaman yang sama.
+export async function generateMetadata({ params }: BlogParams): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getBlogPosts().find((item) => item.metadata.slug === slug);
+
+  if (!post) {
+    return { title: "Artikel tidak ditemukan" };
+  }
+
+  const url = absoluteUrl(`/blog/${slug}`);
+  const title = post.metadata.title;
+
+  return {
+    title,
+    description: post.metadata.summary,
+    keywords: post.metadata.tags,
+    authors: [{ name: SITE_NAME }],
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      url,
+      title,
+      description: post.metadata.summary,
+      siteName: SITE_NAME,
+      publishedTime: toIsoDate(post.metadata.publishedAt),
+      tags: post.metadata.tags,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: post.metadata.summary,
+    },
+  };
+}
 
 // Komponen kustom untuk MDX (biar lu bisa styling elemen spesifik nanti)
 const components = {
@@ -46,6 +86,37 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
           <p>{post.metadata.publishedAt}</p>
         </div>
       </div>
+
+      {/* JSON-LD: membantu mesin pencari mengaitkan artikel dengan penulisnya */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            headline: post.metadata.title,
+            description: post.metadata.summary,
+            datePublished: toIsoDate(post.metadata.publishedAt),
+            dateModified: toIsoDate(post.metadata.publishedAt),
+            keywords: post.metadata.tags?.join(", "),
+            inLanguage: "id-ID",
+            mainEntityOfPage: {
+              "@type": "WebPage",
+              "@id": absoluteUrl(`/blog/${slug}`),
+            },
+            author: {
+              "@type": "Person",
+              name: SITE_NAME,
+              url: SITE_URL,
+            },
+            publisher: {
+              "@type": "Person",
+              name: SITE_NAME,
+              url: SITE_URL,
+            },
+          }),
+        }}
+      />
 
       {/* Artikel Content */}
       <article className="prose prose-zinc dark:prose-invert max-w-none">

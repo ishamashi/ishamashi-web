@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { getBlogPosts } from "@/lib/blog";
 import { ArrowRight } from "lucide-react";
+import { absoluteUrl } from "@/lib/seo";
 
 export const metadata = {
-  title: "Writing - Icho Ishamashi",
-  description: "Thoughts on software engineering, business strategy, and epistemology.",
+  title: "Writing",
+  description:
+    "Catatan teknis Icho Ishamashi soal arsitektur sistem, rekayasa perangkat lunak, dan keamanan.",
+  alternates: { canonical: absoluteUrl("/blog") },
 };
 
 export default function BlogPage() {

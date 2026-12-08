@@ -1,6 +1,8 @@
 import { getProjects } from "@/lib/projects";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { SITE_NAME, SITE_URL, absoluteUrl, toIsoDate } from "@/lib/seo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Github, ExternalLink } from "lucide-react"; // Kita butuh install icon pack ini
@@ -11,6 +13,44 @@ const prettyCodeOptions = {
   theme: "github-dark",
   keepBackground: true,
 };
+
+type ProjectParams = { params: Promise<{ slug: string }> };
+
+// SEO per halaman project: judul dan deskripsi tidak boleh mewarisi root layout.
+export async function generateMetadata({ params }: ProjectParams): Promise<Metadata> {
+  const { slug } = await params;
+  const project = getProjects().find((item) => item.metadata.slug === slug);
+
+  if (!project) {
+    return { title: "Project tidak ditemukan" };
+  }
+
+  const url = absoluteUrl(`/projects/${slug}`);
+  // Suffix nama situs sudah ditambahkan oleh title.template di root layout,
+  // jadi di sini cukup judul mentahnya saja.
+  const title = project.metadata.title;
+
+  return {
+    title,
+    description: project.metadata.summary,
+    keywords: project.metadata.techstack,
+    authors: [{ name: SITE_NAME }],
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      url,
+      title,
+      description: project.metadata.summary,
+      siteName: SITE_NAME,
+      publishedTime: toIsoDate(project.metadata.publishedAt),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: project.metadata.summary,
+    },
+  };
+}
 
 export async function generateStaticParams() {
   const projects = getProjects();
@@ -64,6 +104,28 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </header>
+
+      {/* JSON-LD: mengaitkan studi kasus dengan penulisnya */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CreativeWork",
+            name: project.metadata.title,
+            description: project.metadata.summary,
+            dateCreated: toIsoDate(project.metadata.publishedAt),
+            keywords: project.metadata.techstack?.join(", "),
+            inLanguage: "id-ID",
+            url: absoluteUrl(`/projects/${slug}`),
+            author: {
+              "@type": "Person",
+              name: SITE_NAME,
+              url: SITE_URL,
+            },
+          }),
+        }}
+      />
 
       {/* Isi Case Study */}
       <article className="prose prose-zinc dark:prose-invert max-w-none">
