@@ -1,0 +1,104 @@
+---
+title: "Semua Orang Tahu Datanya Terenkripsi. Tetapi Nyaris Tidak Ada yang Tahu Dengan Apa"
+publishedAt: "2026-12-08"
+summary: "Hampir semua perusahaan bisa menyebut data mereka terenkripsi. Namun banyak yang tidak bisa menyebutkan algoritmanya. Tulisan ini menjelaskan kenapa inventaris kriptografi jadi langkah pertama sebelum bicara soal post-quantum."
+tags: ["Security", "Post-Quantum", "Cryptography", "Architecture"]
+---
+
+Hampir semua perusahaan bisa menyebut data mereka terenkripsi. Namun banyak yang tidak bisa menyebutkan algoritmanya.
+
+Ketika didesak lebih jauh, jawabannya mulai berubah bentuk. Sebagian menyebut "TLS". Sebagian menyebut "AES". Sebagian lagi menyebut merek perangkat atau penyedia layanan. Hampir tidak ada yang bisa memberikan daftar lengkap dan terverifikasi.
+
+Padahal tanpa daftar itu, semua rencana keamanan di atasnya berdiri di atas tebakan. Termasuk rencana migrasi ke kriptografi pasca-kuantum yang akhir-akhir ini ramai dibicarakan.
+
+## Kenapa pertanyaan ini lebih sulit dijawab daripada terdengar
+
+Enkripsi bukan satu benda. Ia kumpulan keputusan yang tersebar di banyak tempat:
+
+- Konfigurasi TLS di tiap server dan gateway;
+- Sertifikat dengan algoritma dan masa berlaku berbeda-beda;
+- Library kriptografi di dalam container aplikasi, yang versinya tidak selalu seragam;
+- Kunci yang disimpan di perangkat keras, atau di berkas konfigurasi, atau di skrip internal;
+- Klien lama yang masih memakai pengaturan warisan karena tidak bisa diperbarui.
+
+Sebagian besar informasi ini tidak ada di satu dokumen. Ia tersimpan di konfigurasi, di memori orang, dan di kebiasaan. Ketika staf yang mengaturnya pindah kerja, pengetahuannya ikut pindah.
+
+Akibatnya, jawaban yang keluar biasanya adalah tebakan yang masuk akal. Bukan fakta.
+
+## Gangguan yang perlu diklarifikasi: komputer kuantum belum datang
+
+Sebelum lanjut, ada satu hal yang perlu diluruskan. Belum ada komputer kuantum yang bisa membongkar enkripsi yang dipakai hari ini. Tidak ada alasan untuk panik.
+
+Yang menjadi perhatian adalah ancaman yang sifatnya berbeda: **harvest now, decrypt later**. Pihak yang punya kapasitas merekam bisa menyimpan data terenkripsi sekarang, lalu menunggu sampai komputer kuantum cukup matang untuk membukanya.
+
+Bagi transaksi yang lewat lalu hilang dalam hitungan detik, jendela eksposurnya pendek. Bagi arsip yang disimpan bertahun-tahun, jendelanya panjang. Dan sektor keuangan punya banyak arsip jenis kedua, bukan karena kelalaian, tapi karena regulasi mewajibkan penyimpanan jangka panjang.
+
+Data yang dienkripsi tahun ini masih akan berada di dalam sistem sepuluh sampai dua puluh tahun ke depan. Saat itu, pertanyaannya bukan lagi apakah algoritmanya masih kuat, tapi apakah datanya masih layak untuk bocor.
+
+## Status regulasi di Indonesia sampai akhir 2026
+
+Ada cukup banyak klaim beredar bahwa lembaga keuangan wajib bermigrasi ke kriptografi pasca-kuantum sebelum tahun tertentu. Sebagian klaim itu tidak sesuai dengan keadaan sebenarnya.
+
+Yang bisa diverifikasi:
+
+- **BSSN** menerbitkan *Panduan Migrasi ke Post-Quantum Cryptography* versi 1.0. Isinya mencakup pemetaan aset kriptografi, format *Cryptographic Bill of Materials* (CBOM), penilaian risiko, pendekatan hibrida, serta rekomendasi ML-KEM dan ML-DSA.
+- BSSN membentuk Gugus Tugas Nasional Penyiapan Migrasi PQC, dengan rancangan peta jalan nasional yang masih dalam tahap penyusunan.
+- **Belum ada kewajiban atau tenggat yang berlaku mengikat** untuk sektor perbankan. Panduan bukan mandat. Peraturan BSSN No. 11 Tahun 2024 mengatur algoritma dan asesmen modul kriptografi, bukan komputasi kuantum.
+
+Perbedaan antara "sudah diwajibkan" dan "sudah disarankan" ini berpengaruh langsung pada keputusan pengadaan dan anggaran. Kesimpulan yang paling jujur: tidak ada alasan untuk terburu-buru, tetapi ada alasan untuk mulai mendata.
+
+## Langkah yang sebenarnya paling mendesak
+
+Pekerjaan paling mendesak tidak menuntut algoritma baru maupun perangkat keras baru. Ia menuntut satu hal yang sering dianggap administratif: **mendata apa yang sudah dipakai.**
+
+Daftar itu dikenal sebagai inventaris kriptografi, atau *Cryptographic Bill of Materials* (CBOM). Konsepnya mirip daftar komponen perangkat lunak (SBOM), tetapi isinya berbeda: algoritma, sertifikat, kunci, library, dan perangkat keras yang menjalankan kriptografi.
+
+Komponen minimum yang layak dicatat untuk setiap aset:
+
+| Komponen | Contoh isi |
+|---|---|
+| Algoritma & parameter | `RSA-2048`, `ECDHE/P-256`, `AES-128-GCM` |
+| Lokasi aset | host, port, namespace, proses |
+| Pemilik | tim atau individu yang bertanggung jawab |
+| Rantai sertifikat | root, intermediate, leaf, tanggal kedaluwarsa |
+| Pengaturan sisi klien | pinning, root tepercaya, versi OS |
+| Ketergantungan perangkat keras | HSM, TPM, secure element, versi firmware |
+| Masa retensi data | dasar untuk menetapkan prioritas |
+
+Baris terakhir yang paling sering terlewat, padahal paling menentukan urutan pekerjaan.
+
+| Prioritas | Cakupan | Alasannya |
+|---|---|---|
+| 1 | Data dengan masa retensi panjang | Paling terdampak ancaman *harvest now, decrypt later* |
+| 2 | Jalur eksternal (API mitra, gateway, mobile) | Berada di luar kendali penuh organisasi |
+| 3 | Infrastruktur identitas (CA internal, token, sesi) | Kesalahan berdampak menyebar |
+| 4 | Aset lainnya | Mengikuti siklus peremajaan perangkat |
+
+Perhatikan bahwa prioritas pertama bukan yang paling cepat terlihat membaik. Mengganti algoritma di halaman publik memang memberi kesan sudah migrasi, tetapi meninggalkan arsip lama tanpa perlindungan tambahan.
+
+## Ketika saatnya migrasi tiba
+
+Pendekatan yang paling banyak dianjurkan bukan mengganti serentak, melainkan **hibrida**: algoritma klasik dan algoritma pasca-kuantum berjalan bersamaan. Jika salah satunya bermasalah, yang lain masih menahan.
+
+Yang perlu diantisipasi umumnya bukan soal matematinya, tetapi hal-hal praktis:
+
+| Hal | Dampak |
+|---|---|
+| Ukuran kunci & ciphertext lebih besar | Memengaruhi handshake, payload kecil, dan pengaturan MTU |
+| Klien lama | Tidak selalu bisa diperbarui |
+| HSM | Belum tentu bisa diperbarui hanya lewat firmware |
+| Sertifikat & rantai CA | Membutuhkan koordinasi lintas pihak |
+
+Prinsip yang sering terlewat: setiap tahap harus memiliki jalan kembali. Perubahan tanpa rencana pembatalan bukan migrasi.
+
+## Penutup
+
+Dalam beberapa tahun ke depan, pertanyaan yang akan diajukan kepada organisasi yang mengelola data sensitif bukan "apakah Anda sudah memakai kriptografi pasca-kuantum", melainkan **"di mana saja Anda memakai kriptografi, dan bagaimana Anda tahu?"**
+
+Menyusun inventaris hari ini menutup dua hal sekaligus: menyiapkan langkah yang belum punya tenggat resmi, dan menutup celah pendataan yang selama ini luput dari perhatian.
+
+Enkripsinya sudah ada dan sudah standar. Yang belum ada adalah catatan tentang apa yang dipakai untuk menguncinya.
+
+---
+
+*Catatan teknis seputar arsitektur sistem dan tata kelola keamanan. Tidak dimaksudkan sebagai nasihat hukum maupun jaminan kepatuhan terhadap regulasi tertentu.*
