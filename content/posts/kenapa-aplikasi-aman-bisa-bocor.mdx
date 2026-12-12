@@ -1,0 +1,105 @@
+---
+title: "Kenapa Aplikasi yang Aman Bisa Tetap Bocor"
+publishedAt: "2026-12-12"
+summary: "Enkripsi bisa benar secara matematis dan tetap gagal di lapangan. Tiga lapisan yang menentukan: algoritma, penyimpanan kunci, dan orang yang menjalankannya."
+tags: ["Security", "Cryptography", "Engineering", "Governance"]
+---
+
+Ada kalimat yang sering muncul di dokumen desain sistem: _"data pengguna dienkripsi menggunakan AES-256."_
+
+Secara teknis, kalimat itu bisa benar sepenuhnya. AES-256 dengan mode yang tepat memang belum pernah dipecah secara praktis, dan tidak ada tanda-tanda akan begitu dalam waktu dekat.
+
+Namun di banyak kejadian nyata, sistem yang memakai AES-256 tetap kehilangan data. Bukan karena algoritmanya dibongkar, melainkan karena ada satu lapisan yang terlewat.
+
+[Artikel sebelumnya](/blog/cryptographic-inventory-before-pqc) membahas bagaimana perusahaan tidak selalu tahu algoritma apa yang dipakai. Tulisan ini membahas hal yang bersebelahan: bahwa algoritma yang benar pun tidak cukup.
+
+## Tiga lapisan yang menentukan hasil akhir
+
+Keamanan sebuah sistem jarang ditentukan oleh satu keputusan. Ia ditentukan oleh tiga lapisan yang saling bergantung.
+
+| Lapisan | Pertanyaannya | Kalau gagal |
+|---|---|---|
+| Algoritma | Apakah fungsi kriptografinya kuat? | Jadi rekor dunia, bukan insiden harian |
+| Penyimpanan kunci | Di mana kunci itu berada, siapa yang bisa mengambilnya? | Data terbuka meski algoritmanya sempurna |
+| Orang dan proses | Siapa yang memegang akses, dan apa yang dilakukannya? | Penyebab kebocoran paling sering |
+
+Tabel di atas sudah memberi petunjuk soal lapisan mana yang paling sering jadi masalah. Tetapi urutannya perlu dibaca dengan cermat, karena yang paling atas bukan yang paling berbahaya.
+
+## Lapisan pertama: algoritma
+
+Ini lapisan yang paling jarang gagal, dan paling sering dibicarakan.
+
+Fungsi kriptografi yang dipakai hari ini sudah diuji publik bertahun-tahun: AES untuk enkripsi simetris, SHA-256 untuk integritas, RSA atau kurva eliptik untuk tanda tangan. Memecahnya secara langsung bukan pekerjaan yang bisa dilakukan sembarang penyerang.
+
+Kegagalan di lapisan ini biasanya terjadi bukan karena algoritmanya dibongkar, tetapi karena **cara memakainya**: mode operasi yang salah, nonce yang digunakan ulang, atau padding yang diabaikan. Itu kesalahan implementasi, bukan kelemahan matematis.
+
+Artinya, lapisan ini memang perlu diperhatikan, tetapi jarang menjadi penyebab insiden yang sebenarnya.
+
+## Lapisan kedua: di mana kunci itu disimpan
+
+Di sinilah kesalahannya paling sering terjadi, dan bentuknya hampir selalu sama.
+
+**Kunci ditulis di berkas yang ikut masuk ke repositori.**
+
+Bukan berarti tim yang mengerjakannya ceroboh. Polanya berulang karena alasan yang masuk akal: supaya aplikasi bisa jalan saat pengembangan, kunci ditaruh di berkas konfigurasi. Berkas contohnya biasanya sudah aman karena sudah masuk `.gitignore`, tetapi berkas yang benar-benar dipakai justru sering terlewat.
+
+Satu kali lupa menambahkan, dan kunci itu ikut tercatat di riwayat repositori. Menghapus file di commit berikutnya **tidak menghapusnya dari riwayat** — nilai itu tetap ada di commit lama, dan siapa pun yang bisa membaca repositori bisa mengambilnya.
+
+| Kondisi | Apakah datanya masih aman? |
+|---|---|
+| Algoritma kuat, kunci di berkas lokal | Tidak |
+| Algoritma kuat, kunci di berkas, file sudah dihapus | Tidak, selama riwayat masih memuatnya |
+| Algoritma kuat, kunci di vault, akses dibatasi | Relatif aman |
+| Algoritma kuat, kunci di HSM | Paling baik, jika prosesnya disiplin |
+
+Poin pentingnya: ketika kunci bocor, kekuatan algoritma tidak lagi relevan. Penyerang tidak perlu memecah apa pun; ia cukup memakai kunci yang sudah ada.
+
+## Lapisan ketiga: orang dan proses
+
+Lapisan ini paling sulit diukur, dan paling sering menjadi penyebab.
+
+Beberapa polanya berulang di banyak organisasi:
+
+- Kunci yang sama dipakai di lingkungan pengembangan, pengujian, dan produksi, karena "biar simpel".
+- Akses ke panel administrasi dipakai bersama oleh beberapa orang, sehingga jejaknya tidak bisa ditelusuri.
+- Kunci berumur bertahun-tahun dan tidak pernah dirotasi, karena rotasi diperkirakan berisiko memutus layanan.
+- Mantan karyawan masih tercatat di daftar akses, karena tidak ada yang mencatat kapan aksesnya dicabut.
+
+Tidak satu pun dari keadaan tersebut adalah kelemahan kriptografi. Semuanya adalah keputusan operasional.
+
+## Kenapa ini terkait dengan inventaris
+
+Di artikel sebelumnya, kesimpulannya sederhana: organisasi perlu tahu kriptografi apa yang dipakai. Titik ini menambahkan satu lapisan lagi.
+
+Mengetahui algoritmanya belum cukup jika tidak diikuti dua pertanyaan lain:
+
+1. **Di mana kunci untuk algoritma itu disimpan?**
+2. **Siapa yang bisa mengambilnya, dan bagaimana kita tahu jika ada yang mengambilnya?**
+
+Tanpa jawaban atas keduanya, pernyataan "data dienkripsi dengan AES-256" hanya menjawab sepertiga persoalan.
+
+## Praktik yang masuk akal
+
+Praktiknya tidak menuntut teknologi khusus, dan sebagian besar bisa dimulai tanpa biaya.
+
+| Praktik | Kenapa penting |
+|---|---|
+| Kunci tidak pernah berada di repositori | Riwayat commit sulit dihapus sepenuhnya |
+| Kunci berbeda untuk setiap lingkungan | Kebocoran di satu tempat tidak menular |
+| Akses kunci dicatat dan bisa diaudit | Tanpa jejak, penyalahgunaan tidak terdeteksi |
+| Ada jadwal rotasi kunci | Kunci berumur panjang memperbesar peluang bocor |
+| Pemisahan tugas untuk akses rahasia | Satu orang tidak memegang semua jawaban |
+
+Untuk sistem yang lebih serius, penyimpanan kunci dipindahkan ke perangkat atau layanan khusus — *vault* atau HSM — sehingga kunci tidak pernah muncul di dalam memori aplikasi biasa.
+
+## Penutup
+
+Kalau ada satu kalimat yang perlu dibawa pulang dari tulisan ini:
+
+**Algoritma melindungi data selama kuncinya rahasia. Kebocoran hampir selalu terjadi pada kuncinya, bukan pada algoritmanya.**
+
+Dan itu bukan masalah matematika. Itu masalah keputusan: siapa yang diberi akses, di mana rahasia diletakkan, dan apakah ada yang memeriksa ketika sesuatu berubah.
+
+---
+
+*Catatan teknis seputar arsitektur sistem dan tata kelola keamanan. Tidak dimaksudkan sebagai nasihat hukum maupun jaminan kepatuhan terhadap regulasi tertentu. Artikel ini lanjutan dari "Semua Data Terenkripsi. Tapi Dengan Algoritma Apa?".*
