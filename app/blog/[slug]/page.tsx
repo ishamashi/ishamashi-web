@@ -79,6 +79,20 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
         ← Back to home
       </a>
 
+      {/* Banner dekoratif. Gambar ini sengaja tanpa teks judul;
+          judul tetap dibaca dari <h1> di bawah, jadi tidak ada informasi
+          penting yang hanya tersedia sebagai gambar. */}
+      <div className="mb-10 overflow-hidden rounded-xl border border-zinc-100 dark:border-zinc-800">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`/blog/${slug}/banner`}
+          alt=""
+          width={1200}
+          height={630}
+          className="w-full h-auto aspect-[1200/630] object-cover"
+        />
+      </div>
+
       {/* Header */}
       <div className="mb-10">
         <h1 className="text-3xl font-bold tracking-tighter mb-2">{post.metadata.title}</h1>
