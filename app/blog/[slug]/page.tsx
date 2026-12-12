@@ -100,6 +100,14 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
             dateModified: toIsoDate(post.metadata.publishedAt),
             keywords: post.metadata.tags?.join(", "),
             inLanguage: "id-ID",
+            // Google membaca gambar dari schema, bukan dari og:image.
+            // URL menunjuk ke endpoint opengraph-image yang digenerate per artikel.
+            image: {
+              "@type": "ImageObject",
+              url: absoluteUrl(`/blog/${slug}/opengraph-image`),
+              width: 1200,
+              height: 630,
+            },
             mainEntityOfPage: {
               "@type": "WebPage",
               "@id": absoluteUrl(`/blog/${slug}`),

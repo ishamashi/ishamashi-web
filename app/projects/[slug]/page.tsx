@@ -118,6 +118,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             keywords: project.metadata.techstack?.join(", "),
             inLanguage: "id-ID",
             url: absoluteUrl(`/projects/${slug}`),
+            // Gambar untuk rich result, sejajar dengan endpoint opengraph-image.
+            image: {
+              "@type": "ImageObject",
+              url: absoluteUrl(`/projects/${slug}/opengraph-image`),
+              width: 1200,
+              height: 630,
+            },
             author: {
               "@type": "Person",
               name: SITE_NAME,
