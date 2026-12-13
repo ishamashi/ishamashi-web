@@ -22,7 +22,7 @@ export default function AboutPage() {
           <h2 className="text-2xl font-medium text-zinc-800 dark:text-zinc-200 mb-6">Engineering Lead & Technical Consultant</h2>
           <div className="space-y-4 text-lg text-zinc-500 leading-relaxed">
             <p>
-              After a decade immersed in code, my focus has shifted:
+              Nearly a decade immersed in code, my focus has shifted:
               <strong className="text-zinc-900 dark:text-zinc-100"> from building features to building ecosystems.</strong>
             </p>
             <p>I help companies translate business needs into scalable technical architectures. Beyond just writing code, I lead technical teams, design digital strategies, and ensure technology becomes a competitive asset rather than just a cost center.</p>

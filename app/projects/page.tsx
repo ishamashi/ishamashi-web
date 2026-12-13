@@ -43,7 +43,7 @@ export default function ProjectsPage() {
       <header className="mb-20 max-w-3xl">
         <h1 className="text-5xl font-bold tracking-tight mb-6 text-zinc-900 dark:text-zinc-50">Selected Works</h1>
         {/* REVISI: English Description */}
-        <p className="text-xl text-zinc-500 leading-relaxed">A collection of strategic initiatives and engineering systems crafted over a decade. From founding educational startups to driving digital transformation in enterprise operations.</p>
+        <p className="text-xl text-zinc-500 leading-relaxed">A collection of strategic initiatives and engineering systems crafted over nearly a decade. From founding educational startups to driving digital transformation in enterprise operations.</p>
       </header>
 
       {/* --- SECTION 1: SIGNATURE VENTURES (Hero Cards) --- */}

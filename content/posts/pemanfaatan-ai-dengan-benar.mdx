@@ -1,0 +1,84 @@
+---
+title: "Pemanfaatan AI dengan Benar: Yang Bisa Didelegasikan"
+publishedAt: "2026-12-13"
+summary: "AI bisa menulis seluruh kerangka situs ini dalam hitungan jam. Tapi keputusan soal siapa kita sebagai profesional tetap tidak bisa didelegasikan."
+tags: ["AI Engineering", "Engineering", "Architecture", "Behind The Scenes"]
+---
+
+Situs yang sedang Anda baca ini sebagian besar dibangun bersama AI dalam hitungan jam, bukan minggu.
+
+Kalimat itu terdengar seperti promosi. Padahal maksudnya lebih sempit: yang cepat adalah **menulis sintaks**, dan yang lambat justru tetap pekerjaan yang sama seperti sebelumnya — memutuskan apa yang ingin dibangun.
+
+Artikel ini membahas pembagian kerjanya. Bukan soal AI bagus atau buruk, tapi soal bagian mana yang layak diserahkan dan bagian mana yang kalau diserahkan justru merusak hasilnya.
+
+## Kasus pertama: identitas, bukan tombol
+
+Pekerjaan ini dimulai bukan dari fitur, tetapi dari satu pertanyaan: seperti apa orang ini terlihat di mata klien.
+
+Versi sebelumnya memakai tema bernama "Nidavellir Command Interface" — latar gelap, aksen terminal, nuansa infrastruktur. Sebagai identitas pribadi, itu jujur dan cukup keren. Sebagai halaman muka seorang konsultan yang menjual strategi ke perusahaan, efeknya berlawanan: terlihat seperti orang yang akan mengurus server, bukan orang yang akan mengurus keputusan.
+
+AI bisa menghasilkan sepuluh varian tampilan dengan cepat. Yang tidak bisa ia putuskan adalah mana yang mewakili diri Anda. Keputusan itu saya yang ambil, dan arahan yang saya berikan tidak sepenuhnya teknis:
+
+> "Rombak total. Lebih proper. Ini soal berpindah dari teknis ke manajerial."
+
+Kompromi akhirnya: tata letak bersih ala majalah, tetapi isinya tetap padat secara teknis. Tidak ada yang memaksa pilihan itu. Itu hasil perdebatan, bukan hasil perintah.
+
+## Kasus kedua: stack, yang memang layak didelegasikan
+
+Di sini AI bekerja paling baik. Syaratnya jelas, pilihannya terbatas, dan konsekuensinya bisa diukur.
+
+| Pilihan | Alasan |
+|---|---|
+| Next.js 16 (App Router) | Halaman dirender di server, isinya sudah ada saat dirayapi mesin pencari |
+| Tailwind CSS v4 | Gaya ditulis langsung di komponen, tidak ada berkas CSS terpisah |
+| shadcn/ui | Komponen dasar tidak perlu dibuat dari nol |
+| MDX | Artikel ditulis sebagai Markdown, tetap bisa disisipi komponen |
+
+Yang perlu dicatat: daftar ini adalah **pilihan yang bisa disalahkan kalau salah**, bukan keputusan yang mengubah arah bisnis. Kalau staf teknis internal Anda tidak menyukai Tailwind, itu masalah selera, dan bisa diganti kapan saja. Berbeda dengan keputusan soal identitas di atas, yang sulit dibatalkan.
+
+Begitu syaratnya jelas, AI menyelesaikannya dalam satu kali percakapan. Sebanding dengan beberapa hari kerja manusia untuk pekerjaan yang sama.
+
+## Kasus ketiga: yang gagal, dan di mana persisnya
+
+Kolaborasi ini tidak mulus. Ada satu kesalahan yang layak dicatat karena jenisnya khas.
+
+Saat membangun bagian ajakan di halaman depan, saya meminta komponen baru. AI membuatnya dengan rapi, mengikuti permintaan, dan memasangnya. Yang terlewat: komponen kaki halaman bawaan tidak dimatikan. Hasilnya dua kaki halaman bertumpuk.
+
+Tidak ada yang salah secara sintaks. Halamannya tetap berjalan, dan tidak ada peringatan di konsol. Kesalahannya baru kelihatan saat dilihat oleh mata yang tahu bagaimana halaman semestinya terlihat.
+
+> "Ini jatuhnya kayak double footer nggak sih?"
+
+Satu kalimat, dan masalahnya langsung dikenali. AI bisa memeriksa apakah kode berjalan; ia tidak bisa memeriksa apakah hasilnya terasa benar.
+
+## Garis pembagiannya
+
+Dari seluruh proses ini, batasnya cukup jelas.
+
+| Bisa didelegasikan | Tidak bisa |
+|---|---|
+| Menulis sintaks dan komponen | Memutuskan siapa diri Anda di mata klien |
+| Memilih pustaka untuk syarat yang jelas | Menilai apakah hasilnya terasa benar |
+| Merapikan gaya penulisan | Menilai mana yang jujur dan mana yang dilebihkan |
+| Mempercepat pekerjaan yang sudah dipahami | Menemukan kesalahan yang tidak terlihat di konsol |
+
+Garis di kolom kanan punya satu sifat yang sama: semuanya menuntut penilaian, bukan perhitungan.
+
+## Satu hal yang tidak boleh didelegasikan
+
+Karena kecepatan menulis kode naik drastis, ada penggoda baru: mengisi halaman dengan klaim yang belum tentu benar.
+
+Ini terjadi di situs ini sendiri. Versi pertama halaman ini sempat memuat satu angka capaian performa yang diambil dari pengukuran lama, lalu tidak diperiksa ulang setelah tampilannya dirombak. Angkanya terdengar bagus, jadi tidak ada yang memeriksanya.
+
+Kalau sebuah angka tidak diukur, angka itu tidak boleh ditulis. Aturan sederhana ini ternyata lebih sulit dipegang ketika menulis menjadi mudah.
+
+## Penutup
+
+Menggunakan AI dengan benar bukan soal memakai sebanyak mungkin, maupun menghindarinya sepenuhnya. Yang menentukan hasilnya adalah apakah Anda tahu bagian mana yang Anda pertahankan.
+
+Pada situs ini, yang saya pertahankan adalah empat hal: apa yang ingin saya sampaikan, bagaimana saya ingin terlihat, apa artinya bagi klien, dan apakah semua yang tertulis benar. AI mengambil sisanya.
+
+Yang tersisa itu jumlahnya besar. Justru karena besar, harga dari menyerahkannya terlalu banyak juga besar.
+
+---
+
+*Catatan tentang cara kerja, bukan rekomendasi alat. Tidak dimaksudkan sebagai penilaian atas model atau penyedia layanan tertentu.*

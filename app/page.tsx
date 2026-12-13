@@ -43,7 +43,7 @@ export default function Home() {
         </h1>
 
         {/* REVISI: English Profile Description */}
-        <p className="text-lg md:text-xl text-zinc-500 max-w-2xl leading-relaxed">Icho Ishamashi. Engineering Leader with over a decade of experience. Specializing in technical team management, scalable system architecture, and business efficiency strategy.</p>
+        <p className="text-lg md:text-xl text-zinc-500 max-w-2xl leading-relaxed">Icho Ishamashi. Engineering Leader with almost a decade of experience. Specializing in technical team management, scalable system architecture, and business efficiency strategy.</p>
 
         <div className="flex flex-col sm:flex-row gap-4 mt-4 w-full sm:w-auto">
           <Button asChild size="lg" className="rounded-full px-8 w-full sm:w-auto">
