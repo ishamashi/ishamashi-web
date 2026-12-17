@@ -1,24 +1,18 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google"; // Atau font lain pilihan lu
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { ThemeProvider } from "@/components/theme-provider";
-import {
-  AUTHOR,
-  SITE_DESCRIPTION,
-  SITE_NAME,
-  SITE_TITLE,
-  SITE_URL,
-} from "@/lib/seo";
+import { AUTHOR, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/seo";
 
 const inter = Inter({ subsets: ["latin"] });
 
+// Bagian metadata di app/layout.tsx (tanpa images di openGraph & twitter)
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: SITE_TITLE,
-    // Halaman anak yang punya judul sendiri akan tampil "<judul> | Icho Ishamashi"
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -26,15 +20,8 @@ export const metadata: Metadata = {
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
-  keywords: [
-    "Icho Ishamashi",
-    "software engineer Indonesia",
-    "arsitektur sistem",
-    "keamanan siber",
-    "post-quantum cryptography",
-    "kriptografi",
-  ],
-  alternates: { canonical: SITE_URL },
+  keywords: ["Icho Ishamashi", "Entrepreneur Bali", "Business Operator", "Systems Architecture", "Property Development Bali", "Commercial Infrastructure"],
+  alternates: { canonical: "./" },
   openGraph: {
     type: "website",
     url: SITE_URL,
@@ -50,8 +37,6 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-// JSON-LD entitas tunggal untuk situs. Inilah yang memberi mesin pencari
-// gagasan eksplisit bahwa "Icho Ishamashi" adalah orang, bukan kata acak.
 const personSchema = {
   "@context": "https://schema.org",
   "@type": "Person",
@@ -61,13 +46,13 @@ const personSchema = {
   jobTitle: AUTHOR.jobTitle,
   description: SITE_DESCRIPTION,
   url: AUTHOR.url,
+  image: AUTHOR.image,
+  homeLocation: {
+    "@type": "Place",
+    name: "Bali, Indonesia",
+  },
   sameAs: AUTHOR.sameAs,
-  knowsAbout: [
-    "Software Engineering",
-    "System Architecture",
-    "Cybersecurity",
-    "Post-Quantum Cryptography",
-  ],
+  knowsAbout: ["Business Operations", "Systems Architecture", "Financial Management", "Property Development", "Commercial Infrastructure", "Software Engineering"],
 };
 
 const websiteSchema = {
@@ -77,7 +62,7 @@ const websiteSchema = {
   url: SITE_URL,
   name: SITE_NAME,
   description: SITE_DESCRIPTION,
-  inLanguage: "id-ID",
+  inLanguage: ["en", "id"],
   publisher: { "@id": `${SITE_URL}/#person` },
 };
 
@@ -87,7 +72,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id-ID" className="antialiased scroll-smooth" suppressHydrationWarning>
+    <html lang="en" className="antialiased scroll-smooth" suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"

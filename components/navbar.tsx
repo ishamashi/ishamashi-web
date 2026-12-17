@@ -87,7 +87,7 @@ export function Navbar() {
                   </a>
 
                   {/* Social Item 2 */}
-                  <a href="https://github.com/ichoishamashi" target="_blank" className="flex items-center gap-4 group">
+                  <a href="https://github.com/ishamashi" target="_blank" className="flex items-center gap-4 group">
                     <div className="w-10 h-10 flex items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-900 group-hover:bg-zinc-200 dark:group-hover:bg-zinc-800 transition-colors">
                       <Github className="w-5 h-5 text-zinc-600 dark:text-zinc-400 group-hover:text-black dark:group-hover:text-white" />
                     </div>

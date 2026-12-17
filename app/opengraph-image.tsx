@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
 
-export const alt = "Icho Ishamashi - Senior Engineering Consultant";
+export const alt = "Icho Ishamashi — Entrepreneur & Systems Operator";
 export const size = {
   width: 1200,
   height: 630,
@@ -12,39 +12,120 @@ export const contentType = "image/png";
 
 export default async function Image() {
   return new ImageResponse(
-    (
+    <div
+      style={{
+        background: "#FAFAFA",
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        padding: "72px 80px",
+        fontFamily: "sans-serif",
+      }}
+    >
+      {/* Top Row: Location Badge & Domain */}
       <div
         style={{
-          background: "white",
-          width: "100%",
-          height: "100%",
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
-          justifyContent: "center",
-          fontFamily: "sans-serif",
+          justifyContent: "space-between",
+          width: "100%",
         }}
       >
-        {/* Background Accent */}
-        <div style={{ position: "absolute", top: -200, left: -200, width: 600, height: 600, background: "#EFF6FF", borderRadius: "50%", filter: "blur(100px)", opacity: 0.5 }} />
-        <div style={{ position: "absolute", bottom: -200, right: -200, width: 600, height: 600, background: "#F3E8FF", borderRadius: "50%", filter: "blur(100px)", opacity: 0.5 }} />
-
-        {/* Logo Text */}
-        <div style={{ display: "flex", alignItems: "center", marginBottom: 40 }}>
-          <div style={{ fontSize: 32, fontWeight: 800, color: "#18181B" }}>ishamashi</div>
-          <div style={{ fontSize: 32, fontWeight: 800, color: "#2563EB" }}>.</div>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            padding: "8px 20px",
+            borderRadius: "9999px",
+            border: "1px solid #D4D4D8",
+            background: "#FFFFFF",
+            fontSize: 20,
+            fontWeight: 500,
+            color: "#52525B",
+          }}
+        >
+          Based in Bali, Indonesia
         </div>
 
-        {/* Main Title */}
-        <div style={{ fontSize: 72, fontWeight: 900, letterSpacing: "-0.05em", color: "#18181B", textAlign: "center", lineHeight: 1 }}>Engineering Lead</div>
-        <div style={{ fontSize: 72, fontWeight: 900, letterSpacing: "-0.05em", background: "linear-gradient(to right, #2563EB, #9333EA)", backgroundClip: "text", color: "transparent", textAlign: "center", lineHeight: 1.2 }}>& Strategic Consultant</div>
-
-        {/* Subtitle */}
-        <div style={{ fontSize: 24, color: "#52525B", marginTop: 40, fontWeight: 500 }}>Forging Logic into Digital Reality.</div>
+        <div
+          style={{
+            fontSize: 24,
+            fontWeight: 700,
+            color: "#18181B",
+            letterSpacing: "-0.02em",
+          }}
+        >
+          ishamashi.com
+        </div>
       </div>
-    ),
+
+      {/* Center: Core Positioning Headline */}
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 8,
+        }}
+      >
+        <div
+          style={{
+            fontSize: 68,
+            fontWeight: 800,
+            letterSpacing: "-0.04em",
+            color: "#18181B",
+            lineHeight: 1.1,
+          }}
+        >
+          Building ventures that work
+        </div>
+        <div
+          style={{
+            fontSize: 68,
+            fontWeight: 800,
+            letterSpacing: "-0.04em",
+            color: "#71717A",
+            lineHeight: 1.1,
+          }}
+        >
+          operationally and financially.
+        </div>
+      </div>
+
+      {/* Bottom Row: Identity & Pillars */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          width: "100%",
+          borderTop: "1px solid #E4E4E7",
+          paddingTop: "28px",
+        }}
+      >
+        <div
+          style={{
+            fontSize: 24,
+            fontWeight: 600,
+            color: "#18181B",
+          }}
+        >
+          Icho Ishamashi — Entrepreneur &amp; Systems Operator
+        </div>
+        <div
+          style={{
+            fontSize: 20,
+            fontWeight: 500,
+            color: "#71717A",
+          }}
+        >
+          Systems · Infrastructure · Property
+        </div>
+      </div>
+    </div>,
     {
       ...size,
-    }
+    },
   );
 }

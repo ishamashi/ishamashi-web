@@ -1,21 +1,16 @@
-// Konstanta identitas situs, dipakai bersama oleh metadata, sitemap, dan JSON-LD.
+// lib/seo.ts
 export const SITE_URL = "https://ishamashi.com";
 export const SITE_NAME = "Icho Ishamashi";
-export const SITE_TITLE = "Icho Ishamashi - Senior Software Engineer";
-export const SITE_DESCRIPTION =
-  "Portfolio and catatan teknis Icho Ishamashi: arsitektur sistem, rekayasa perangkat lunak, dan tata kelola keamanan.";
+export const SITE_TITLE = "Icho Ishamashi — Entrepreneur & Systems Operator";
+export const SITE_DESCRIPTION = "Entrepreneur and systems operator in Bali building and running ventures across operational tech, commercial infrastructure, and property development.";
 
-// Profil penulis untuk schema.org. Dipakai sebagai entitas "Person" di JSON-LD
-// supaya mesin pencari mengaitkan artikel dengan nama penulisnya.
 export const AUTHOR = {
   name: "Icho Ishamashi",
   alternateName: "Icho",
-  jobTitle: "Senior Software Engineer",
+  jobTitle: "Entrepreneur & Systems Operator",
   url: SITE_URL,
-  sameAs: [
-    "https://github.com/ishamashi",
-    "https://www.linkedin.com/in/ishamashi",
-  ],
+  image: `${SITE_URL}/images/icho-ishamashi.jpg`,
+  sameAs: ["https://www.linkedin.com/in/ishamashi", "https://github.com/ishamashi"],
 };
 
 export function absoluteUrl(path: string) {
@@ -24,7 +19,6 @@ export function absoluteUrl(path: string) {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-// Ubah "2026-12-08" menjadi string ISO lengkap agar valid untuk schema.org.
 export function toIsoDate(value: string) {
   if (!value) return new Date().toISOString();
   const parsed = new Date(value);
