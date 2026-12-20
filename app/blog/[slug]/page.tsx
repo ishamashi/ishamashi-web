@@ -2,11 +2,32 @@ import { getBlogPosts } from "@/lib/blog";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SITE_NAME, SITE_URL, absoluteUrl, toIsoDate } from "@/lib/seo";
 import rehypePrettyCode from "rehype-pretty-code"; // <--- Import ini
 import remarkGfm from "remark-gfm"; // <--- Tabel & fitur GFM
 
 type BlogParams = { params: Promise<{ slug: string }> };
+
+// Tanggal dibaca langsung dari string "YYYY-MM-DD", bukan lewat objek Date.
+// Alasannya: new Date("2026-12-13") dianggap tengah malam UTC, sehingga di
+// zona waktu negatif tanggalnya bisa mundur sehari. Pembacaan string bebas
+// dari masalah itu dan hasilnya sama di server mana pun.
+const MONTHS_ID = [
+  "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+  "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+];
+
+function formatDateID(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "");
+  if (!match) return value;
+
+  const [, year, month, day] = match;
+  const monthIndex = Number(month) - 1;
+  if (monthIndex < 0 || monthIndex > 11) return value;
+
+  return `${Number(day)} ${MONTHS_ID[monthIndex]} ${year}`;
+}
 
 // SEO per artikel: tanpa ini semua artikel mewarisi judul root layout,
 // sehingga mesin pencari melihat semua halaman sebagai halaman yang sama.
@@ -74,30 +95,22 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
 
   return (
     <section className="container mx-auto max-w-2xl py-20 px-4">
-      {/* Tombol Back */}
-      <a href="/" className="text-sm text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 mb-8 block transition-colors">
-        ← Back to home
-      </a>
-
-      {/* Banner dekoratif. Gambar ini sengaja tanpa teks judul;
-          judul tetap dibaca dari <h1> di bawah, jadi tidak ada informasi
-          penting yang hanya tersedia sebagai gambar. */}
-      <div className="mb-10 overflow-hidden rounded-xl border border-zinc-100 dark:border-zinc-800">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`/blog/${slug}/banner`}
-          alt=""
-          width={1200}
-          height={630}
-          className="w-full h-auto aspect-[1200/630] object-cover"
-        />
-      </div>
+      {/* Kembali ke daftar tulisan, bukan ke beranda: navbar sudah menyediakan
+          tautan beranda, jadi mundur ke beranda berarti mundur dua langkah. */}
+      <Link
+        href="/blog"
+        className="text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 mb-8 inline-block transition-colors"
+      >
+        ← Back to writing
+      </Link>
 
       {/* Header */}
       <div className="mb-10">
         <h1 className="text-3xl font-bold tracking-tighter mb-2">{post.metadata.title}</h1>
-        <div className="flex justify-between items-center text-sm text-zinc-500 mt-2">
-          <p>{post.metadata.publishedAt}</p>
+        <div className="flex justify-between items-center text-sm text-zinc-600 dark:text-zinc-400 mt-2">
+          <time dateTime={toIsoDate(post.metadata.publishedAt)}>
+            {formatDateID(post.metadata.publishedAt)}
+          </time>
         </div>
       </div>
 
@@ -141,7 +154,7 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
       />
 
       {/* Artikel Content */}
-      <article className="prose prose-zinc dark:prose-invert max-w-none">
+      <article lang="id" className="prose prose-zinc dark:prose-invert max-w-none">
         <MDXRemote
           source={post.content}
           options={{
