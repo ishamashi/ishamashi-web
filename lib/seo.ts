@@ -1,5 +1,5 @@
 // lib/seo.ts
-export const SITE_URL = "https://ishamashi.com";
+export const SITE_URL = "https://www.ishamashi.com";
 export const SITE_NAME = "Icho Ishamashi";
 export const SITE_TITLE = "Icho Ishamashi — Entrepreneur & Systems Operator";
 export const SITE_DESCRIPTION = "Entrepreneur and systems operator in Bali building and running ventures across operational tech, commercial infrastructure, and property development.";

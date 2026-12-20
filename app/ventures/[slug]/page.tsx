@@ -54,7 +54,7 @@ export default async function VenturePage({ params }: VentureParams) {
   const { metadata, content } = venture;
 
   return (
-    <section className="container mx-auto max-w-3xl py-20 px-4">
+    <section className="container mx-auto max-w-2xl py-20 px-4">
       <Link
         href="/ventures"
         className="inline-flex items-center text-sm text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors mb-10"
@@ -71,7 +71,7 @@ export default async function VenturePage({ params }: VentureParams) {
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">{metadata.title}</h1>
 
         <p className="text-zinc-600 dark:text-zinc-400">
-          {metadata.role} · Sejak {metadata.founded} · {metadata.status}
+          {metadata.role} · Sejak {metadata.foundedLabel ?? metadata.founded} · {metadata.status}
         </p>
       </header>
 

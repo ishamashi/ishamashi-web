@@ -18,6 +18,9 @@ export type VentureMetadata = {
   stack?: string[];
   // Urutan tampil di beranda; hanya venture unggulan yang mengisi ini.
   featured?: number;
+  // Label tampilan kalau bulan berdirinya diketahui; founded tetap dipakai
+  // untuk pengurutan supaya tidak rusak oleh teks.
+  foundedLabel?: string;
   // Alur kerja sistem, satu langkah per entri.
   flow?: string[];
   summary: string;

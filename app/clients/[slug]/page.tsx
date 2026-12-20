@@ -62,7 +62,7 @@ export default async function ClientPage({ params }: ClientParams) {
   const hasSystems = metadata.systems && metadata.systems.length > 0;
 
   return (
-    <section className="container mx-auto max-w-3xl py-20 px-4">
+    <section className="container mx-auto max-w-2xl py-20 px-4">
       <Link
         href="/clients"
         className="inline-flex items-center text-sm text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors mb-10"

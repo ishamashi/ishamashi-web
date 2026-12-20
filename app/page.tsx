@@ -43,7 +43,7 @@ export default function Home() {
         title: venture.metadata.title,
         summary: venture.metadata.summary,
         label: venture.metadata.category,
-        period: `Sejak ${venture.metadata.founded}`,
+        period: `Sejak ${venture.metadata.foundedLabel ?? venture.metadata.founded}`,
         stats: venture.metadata.stats,
         featured: venture.metadata.featured as number,
       })),
