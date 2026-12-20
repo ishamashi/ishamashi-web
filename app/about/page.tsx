@@ -105,7 +105,7 @@ export default function AboutPage() {
                 </a>
               </Button>
               <Button variant="ghost" asChild className="w-full justify-between text-zinc-600 dark:text-zinc-400" size="lg">
-                <Link href="/projects">
+                <Link href="/clients">
                   <span>View Selected Work</span>
                   <ArrowUpRight className="w-4 h-4 text-zinc-400" />
                 </Link>

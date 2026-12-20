@@ -1,0 +1,71 @@
+---
+title: "Prisma Advertising"
+sector: "Out-of-Home Advertising"
+location: "Indonesia"
+role: "Software Engineer"
+period: "2021–2023"
+tier: "large"
+cover: "/project/erp-01.png"
+summary: "Tiga sistem untuk salah satu perusahaan OOH terbesar di Indonesia — dari pengadaan barang sampai titik tayang di seluruh negeri."
+systems:
+  - name: "Integrated Custom ERP"
+    stack: ["CodeIgniter", "PostgreSQL", "Bootstrap"]
+    flow:
+      - "Departemen mengajukan permintaan pengadaan"
+      - "Persetujuan berjalan berjenjang sampai direksi"
+      - "Barang diterima dan dicatat masuk dengan FIFO"
+      - "Stok keluar tercatat per transaksi"
+      - "Selisih ketahuan di titik kejadian, bukan saat tutup buku"
+    replaces: "Spreadsheet terpisah antar departemen"
+    duration: "1 tahun"
+    team: "2 engineer"
+    detail: "Backbone-nya. Alur pengadaan didigitalkan dari permintaan sampai persetujuan direksi, lengkap dengan jejak siapa menyetujui apa dan kapan. Stok dicatat ketat masuk-keluar dengan FIFO, sehingga selisih barang ketahuan di titik kejadiannya — bukan saat tutup buku. Dibangun modular di atas PostgreSQL, karena proses perusahaan berubah lebih cepat daripada siklus rilis software enterprise."
+  - name: "Online Recruitment System"
+    stack: ["Laravel", "PHP", "Tailwind CSS", "MySQL"]
+    flow:
+      - "Kandidat melamar dan mengerjakan tes di komputer"
+      - "Timer berjalan, soal diacak per kandidat"
+      - "Penilaian keluar otomatis sesuai passing grade"
+      - "Hasil tersimpan di database kandidat"
+      - "Kandidat yang tidak lolos tetap bisa dicari untuk posisi berikutnya"
+    replaces: "Lamaran dan tes tulis di atas kertas"
+    duration: "3 bulan"
+    team: "solo"
+    detail: "Lamaran yang menumpuk di email diganti tes berbasis komputer dengan timer dan pengacakan soal. Penilaian keluar otomatis berdasarkan passing grade yang ditetapkan HR, dan kandidat yang tidak lolos tetap tersimpan di database yang bisa dicari — bukan dibuang. Sistem kecil, tiga bulan, dikerjakan sendiri. Efeknya besar: tes tulis fisik berarti menyewa tempat dan mengoreksi ratusan lembar dengan tangan."
+  - name: "OOH Asset Management"
+    stack: ["Python", "Django", "PostgreSQL", "JavaScript"]
+    flow:
+      - "Aset luar ruang didata ke satu inventaris"
+      - "Kalender ketersediaan dibuka sales"
+      - "Slot dipesan klien"
+      - "Bukti tayang diunggah dari lapangan"
+      - "Klien melihat bukti tayang lewat portal sendiri"
+    replaces: "Excel dan telepon ke lapangan"
+    duration: "2 tahun"
+    team: "3 engineer"
+    detail: "Yang paling dekat dengan bisnis intinya. Ratusan titik aset luar ruang di berbagai kota dikumpulkan ke satu inventaris, dengan kalender ketersediaan yang bisa dibuka sales tanpa menelepon lapangan. Klien korporat mendapat portal sendiri untuk melihat bukti tayang — foto aset yang benar-benar menyala, bukan laporan yang diketik ulang. Di sinilah double-booking berhenti: satu slot tidak bisa dipesan dua kali karena hanya ada satu tempat yang mencatatnya."
+results:
+  - "Slot tidak lagi terjual dua kali. Ketersediaan punya satu sumber, bukan versi per sales."
+  - "Sales berhenti menelepon lapangan untuk mengecek stok — jawabannya ada di kalender."
+  - "Klien melihat bukti tayangnya sendiri, tanpa menunggu laporan disusun manual."
+  - "Pengadaan punya jejak, dari permintaan sampai persetujuan direksi."
+  - "Kandidat tidak hilang setelah ditolak. Database kandidat tetap bisa dicari untuk posisi berikutnya."
+---
+
+## Keadaan awal
+
+Prisma menjual ruang di banyak kota: billboard, videotron, dan aset luar ruang lain. Masalahnya, ruang itu **tidak punya satu tempat untuk dilihat**.
+
+Ketersediaan slot dicek dengan menelepon lapangan. Jadwal tayang hidup di spreadsheet yang berbeda dari jadwal sales, yang berbeda lagi dari data keuangan. Pengadaan barang berjalan di atas kertas, dari permintaan sampai persetujuan direksi. Lamaran kerja datang lewat email dan tumpukan berkas.
+
+Akibatnya bukan cuma lambat. **Dua orang bisa menjual slot yang sama**, dan tidak ada yang bisa membuktikan sebaliknya tanpa menelepon orang ketiga.
+
+## Keputusan: integrasi sebagai syarat, bukan tambahan
+
+Cara termudah membangun tiga sistem adalah membangunnya sendiri-sendiri — satu untuk pengadaan, satu untuk rekrutmen, satu untuk aset. Cepat, dan tiap departemen langsung senang.
+
+Tapi itu **mengulang masalah yang sama dalam bentuk lebih rapi**. Tiga sistem yang tidak bicara satu sama lain tetap menghasilkan tiga versi angka, hanya sekarang versinya lebih mahal.
+
+Jadi syaratnya dibalik: setiap sistem harus menulis ke gambaran yang sama. Bukan fitur tambahan di akhir, tapi batasan sejak awal.
+
+Pilihan membangun sendiri juga bukan soal gengsi. SAP dan Oracle bisa membeli disiplin, tapi tidak bisa membeli kecepatan berubah — dan software akuntansi standar terlalu sempit untuk proses yang tidak standar. Yang dibutuhkan bukan sistem yang lebih besar, tapi sistem yang bisa diubah.

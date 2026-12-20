@@ -1,0 +1,50 @@
+---
+title: "FansFirst"
+sector: "Event Ticketing"
+location: "Kanada"
+role: "Lead Engineer (remote dari Indonesia)"
+period: "2023"
+tier: "medium"
+summary: "Marketplace tiket sekunder tanpa biaya layanan untuk event olahraga Kanada, menangani hingga 20.000 tiket per acara."
+stats:
+  - value: "20.000"
+    label: "tiket per acara"
+  - value: "3"
+    label: "engineer"
+  - value: "2 tahun"
+    label: "pengerjaan"
+  - value: "0%"
+    label: "biaya layanan"
+systems:
+  - name: "FansFirst Ticketing"
+    stack: ["Python", "React", "DynamoDB", "AWS"]
+    flow:
+      - "Penjual mendaftarkan tiket"
+      - "Sistem memvalidasi tiket benar-benar ada dan belum terpakai"
+      - "Pembeli membeli tanpa biaya layanan"
+      - "Tiket diterbitkan"
+      - "Validasi diulang saat masuk acara"
+    replaces: "Marketplace tiket sekunder berbasis biaya"
+    duration: "2 tahun"
+    team: "3 engineer"
+    detail: "Basis data kritis dipindahkan ke DynamoDB, sehingga lonjakan pembelian saat tiket dirilis tidak berhenti jadi antrean di satu server. Validasi tiket memastikan tiket yang dijual benar-benar ada dan belum terpakai — masalah inti pasar sekunder, dan alasan orang takut membelinya. Technical debt sistem lama dibersihkan supaya fitur baru bisa ditambahkan tanpa merusak yang sudah jalan."
+results:
+  - "Lonjakan permintaan acara besar tidak menjatuhkan pembelian."
+  - "Pembeli punya cara memastikan tiket yang dibeli sah."
+  - "Model tanpa biaya layanan bisa berjalan tanpa infrastruktur yang mahal."
+  - "Pengembangan fitur tidak lagi terhambat utang teknis lama."
+---
+
+## Keadaan awal
+
+Tiket acara olahraga di pasar sekunder biasanya dijual dengan biaya layanan yang membuat harga akhirnya jauh di atas harga yang tertulis. FansFirst dibangun dengan premis sebaliknya: tanpa biaya layanan. Itu keputusan bisnis, dan konsekuensinya teknis — margin tidak cukup untuk menutupi sistem yang boros.
+
+Dua masalah datang bersamaan. **Trafik yang melonjak** saat tiket acara besar dirilis, dalam hitungan detik, bukan jam. Dan **penipuan** — di pasar sekunder, penjual bisa menjual tiket yang sama dua kali atau tiket yang tidak pernah ada.
+
+Ditambah satu hal yang bukan soal kode: timnya di Kanada, sedangkan pengerjaannya dari Indonesia.
+
+## Keputusan: bekerja asinkron, bukan mengejar jam kerja
+
+Memimpin dari zona waktu berbeda berarti keputusan harus ditulis, bukan diucapkan. Rapat yang bisa diselesaikan dalam sepuluh menit di kantor berubah jadi utas panjang yang menunggu jawaban.
+
+Itu batasan yang tidak nyaman. Tapi konsekuensinya, setiap keputusan punya jejak — dan tim yang bergantung pada rapat justru tidak memilikinya. Desain sistemnya mengikuti prinsip yang sama: kalau sesuatu bisa ditanyakan ke sistem, jangan tanyakan ke orang.

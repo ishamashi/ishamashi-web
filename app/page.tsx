@@ -4,15 +4,51 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ArrowRight } from "lucide-react";
 import { getBlogPosts } from "@/lib/blog";
-import { getProjects } from "@/lib/projects";
+import { getClients } from "@/lib/clients";
+import { getVentures } from "@/lib/ventures";
 
 export default function Home() {
   const latestPosts = getBlogPosts()
     .sort((a, b) => new Date(b.metadata.publishedAt).getTime() - new Date(a.metadata.publishedAt).getTime())
     .slice(0, 3);
 
-  const featuredProjects = getProjects()
-    .sort((a, b) => new Date(b.metadata.publishedAt).getTime() - new Date(a.metadata.publishedAt).getTime())
+  // Beranda bisa menampilkan klien dan venture sekaligus, jadi keduanya
+  // disamakan dulu ke satu bentuk kartu.
+  type FeaturedCard = {
+    href: string;
+    title: string;
+    summary: string;
+    label: string;
+    period: string;
+    stats?: { value: string; label: string }[];
+    featured: number;
+  };
+
+  const featuredItems: FeaturedCard[] = [
+    ...getClients()
+      .filter((client) => typeof client.metadata.featured === "number")
+      .map((client) => ({
+        href: `/clients/${client.metadata.slug}`,
+        title: client.metadata.title,
+        summary: client.metadata.summary,
+        label: client.metadata.sector,
+        period: client.metadata.period ?? "",
+        stats: client.metadata.stats,
+        featured: client.metadata.featured as number,
+      })),
+    ...getVentures()
+      .filter((venture) => typeof venture.metadata.featured === "number")
+      .map((venture) => ({
+        href: `/ventures/${venture.metadata.slug}`,
+        title: venture.metadata.title,
+        summary: venture.metadata.summary,
+        label: venture.metadata.category,
+        period: `Sejak ${venture.metadata.founded}`,
+        stats: venture.metadata.stats,
+        featured: venture.metadata.featured as number,
+      })),
+  ]
+    .sort((a, b) => a.featured - b.featured)
     .slice(0, 2);
 
   return (
@@ -32,7 +68,7 @@ export default function Home() {
 
         <div className="flex flex-col sm:flex-row gap-4 mt-4 w-full sm:w-auto">
           <Button asChild size="lg" className="rounded-full px-8 w-full sm:w-auto">
-            <Link href="/projects">
+            <Link href="/ventures">
               View Ventures <ArrowRight className="ml-2 w-4 h-4" />
             </Link>
           </Button>
@@ -57,6 +93,7 @@ export default function Home() {
             <span className="text-lg md:text-xl font-bold text-zinc-600 dark:text-zinc-400">Techne.ID</span>
             <span className="text-lg md:text-xl font-bold text-zinc-600 dark:text-zinc-400">Playy.World</span>
             <span className="text-lg md:text-xl font-bold text-zinc-600 dark:text-zinc-400">MCM</span>
+            <span className="text-lg md:text-xl font-bold text-zinc-600 dark:text-zinc-400">GoroArena Sport</span>
           </div>
         </div>
       </section>
@@ -105,30 +142,33 @@ export default function Home() {
               <h2 className="text-2xl font-bold tracking-tight mb-2">Ventures &amp; Selected Work</h2>
               <p className="text-zinc-500">Businesses, systems, and real-world projects I&apos;ve built or operated.</p>
             </div>
-            <Link href="/projects" className="text-sm font-medium hover:underline hidden md:block">
+            <Link href="/clients" className="text-sm font-medium hover:underline hidden md:block">
               View all work →
             </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {featuredProjects.map((project) => (
-              <Link key={project.metadata.slug} href={`/projects/${project.metadata.slug}`} className="group">
+            {featuredItems.map((item) => (
+              <Link key={item.href} href={item.href} className="group">
                 <Card className="h-full hover:shadow-xl transition-all duration-300 border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
                   <CardHeader>
                     <div className="flex justify-between items-center mb-3">
-                      <span className="text-xs font-mono text-zinc-400">{project.metadata.publishedAt}</span>
+                      <span className="text-xs font-mono text-zinc-400">{item.period}</span>
                       <ArrowRight className="w-5 h-5 text-zinc-300 group-hover:text-zinc-900 dark:group-hover:text-zinc-100 transition-colors -rotate-45 group-hover:rotate-0" />
                     </div>
-                    <CardTitle className="text-xl">{project.metadata.title}</CardTitle>
-                    <CardDescription className="line-clamp-2 mt-2">{project.metadata.summary}</CardDescription>
+                    <CardTitle className="text-xl">{item.title}</CardTitle>
+                    <CardDescription className="line-clamp-2 mt-2">{item.summary}</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    {/* Catatan: ke depan ubah field `techstack` di MDX jadi `tags` / `sectors` agar relevan untuk proyek non-tech */}
-                    <div className="flex flex-wrap gap-2 mt-4">
-                      {project.metadata.techstack?.slice(0, 3).map((item) => (
-                        <Badge key={item} variant="secondary" className="font-normal text-xs">
-                          {item}
-                        </Badge>
+                    <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2 mt-4">
+                      <Badge variant="secondary" className="font-normal text-xs">
+                        {item.label}
+                      </Badge>
+                      {item.stats?.slice(0, 2).map((stat) => (
+                        <span key={stat.label} className="flex items-baseline gap-1.5">
+                          <span className="text-sm font-semibold tabular-nums">{stat.value}</span>
+                          <span className="text-[10px] text-zinc-400">{stat.label}</span>
+                        </span>
                       ))}
                     </div>
                   </CardContent>
@@ -138,7 +178,7 @@ export default function Home() {
           </div>
 
           <div className="mt-8 md:hidden">
-            <Link href="/projects" className="text-sm font-medium hover:underline">
+            <Link href="/clients" className="text-sm font-medium hover:underline">
               View all work →
             </Link>
           </div>

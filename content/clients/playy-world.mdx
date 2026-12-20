@@ -1,0 +1,49 @@
+---
+title: "Playy.World"
+sector: "Marketplace"
+location: "Singapura"
+role: "Fullstack Developer (remote dari Indonesia)"
+period: "2020"
+tier: "medium"
+cover: "/project/playy-01.png"
+summary: "Marketplace kartu koleksi (TCG) dengan alur escrow, menggantikan jual-beli di grup Facebook yang mengandalkan kepercayaan."
+stats:
+  - value: "7 bulan"
+    label: "pengerjaan"
+  - value: "Solo"
+    label: "developer"
+  - value: "Escrow"
+    label: "penahan dana"
+  - value: "Lintas negara"
+    label: "transaksi"
+systems:
+  - name: "TCG Marketplace"
+    stack: ["PHP", "CodeIgniter", "MySQL", "Bootstrap"]
+    flow:
+      - "Penjual memasang listing dengan atribut kartu"
+      - "Pembeli membayar, dana ditahan escrow"
+      - "Penjual mengirim kartu"
+      - "Pembeli mengonfirmasi penerimaan"
+      - "Dana diteruskan ke penjual"
+    replaces: "Jual-beli kartu lewat grup Facebook"
+    duration: "7 bulan"
+    team: "solo"
+    detail: "Listing dengan atribut yang benar: kartu bukan barang biasa, nilainya ditentukan kelangkaan, kondisi, dan set asalnya — daftar jual harus memuat ketiganya atau pembeli tidak bisa menilai apa yang sebenarnya dibeli. Alur escrow menahan uang pembeli sampai transaksi selesai, sehingga penjual tidak bisa kabur dan pembeli tidak bisa membatalkan setelah kartu dikirim. Keranjang dan manajemen pesanan membuat transaksi banyak kartu tetap masuk akal, bukan serangkaian transfer terpisah."
+results:
+  - "Uang pembeli tertahan sampai transaksinya selesai."
+  - "Nilai kartu bisa dinilai dari data, bukan dari foto dan janji."
+  - "Transaksi lintas negara punya alur yang sama dengan transaksi lokal."
+  - "Sengketa punya tempat, bukan hilang di kolom komentar grup."
+---
+
+## Keadaan awal
+
+Komunitas kartu koleksi berjualan di grup Facebook. Cara kerjanya: peminat menulis "minat", lalu mengirim uang lebih dulu lewat transfer, lalu berharap penjualnya mengirim kartu.
+
+Sebagian besar transaksi selesai baik-baik. Sebagian tidak — dan yang tidak, tidak punya tempat mengadu. Masalahnya bukan niat jahat yang luar biasa, tapi **tidak ada perantara** yang menahan uang sampai barangnya terbukti dikirim.
+
+## Keputusan: memindahkan kepercayaan ke sistem
+
+Menjual kepercayaan lewat janji tidak mungkin — setiap marketplace berjanji hal yang sama.
+
+Yang bisa dibangun adalah **perantara**: uang ditahan, status transaksi terlihat oleh kedua pihak, dan penyelesaiannya tidak bergantung pada siapa yang lebih dulu percaya. Kepercayaan berhenti jadi sifat orangnya dan mulai jadi sifat sistemnya.

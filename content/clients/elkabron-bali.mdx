@@ -1,0 +1,101 @@
+---
+title: "ElKabron Bali"
+sector: "Restoran & Beach Club"
+location: "Canggu, Bali"
+role: "IT Manager & Software Engineer"
+period: "Sejak Juni 2024"
+tier: "large"
+featured: 1
+summary: "Empat sistem dalam 22 bulan, dikerjakan satu orang — menggantikan tiga vendor luar dan menyatukan data yang selama ini terpisah."
+stats:
+  - value: "100–300"
+    label: "reservasi per hari"
+  - value: "350–600"
+    label: "tiket per event"
+  - value: "5 → 1"
+    label: "menit waktu tunggu"
+  - value: ">12%"
+    label: "komisi vendor dihapus"
+systems:
+  - name: "Booking Engine"
+    stack: ["Next.js", "Python", "PostgreSQL"]
+    replaces: "Vendor reservasi pihak ketiga"
+    duration: "6 bulan"
+    team: "solo"
+    flow:
+      - "Tamu memilih area — VIP atau Sunset Deck"
+      - "Sistem mengecek ketersediaan meja secara real-time"
+      - "Minimum spend per area diterapkan otomatis"
+      - "Tamu membayar DP"
+      - "Konfirmasi dan pengingat dikirim otomatis"
+    link: "https://elkabron.com/book-now"
+    linkLabel: "Halaman booking"
+    evidence: "public"
+    detail: "Tamu memilih area dengan ketersediaan real-time. Aturan minimum spend per area jadi bagian dari sistem, bukan catatan manual di meja reservasi. Konfirmasi dan pengingat berjalan otomatis. Hari ini sistem ini memegang 100–300 reservasi per hari tanpa tim tambahan."
+  - name: "Event Ticketing"
+    stack: ["Python", "qrcode", "Midtrans"]
+    replaces: "Platform tiket eksternal"
+    duration: "6 bulan"
+    team: "solo"
+    flow:
+      - "Event dan kuota tiket dipublikasikan"
+      - "Pembeli memilih tiket dan membayar lewat gateway lokal atau internasional"
+      - "QR diterbitkan per tiket"
+      - "QR dipindai di pintu masuk"
+      - "Laporan penjualan diperbarui saat acara masih berlangsung"
+    link: "https://elkabron.com/tickets"
+    linkLabel: "Halaman tiket"
+    evidence: "public"
+    detail: "Penjualan langsung lewat payment gateway lokal dan internasional, validasi QR di pintu masuk, dan laporan penjualan yang bisa dibaca tim Finance saat acara masih berlangsung. Data pembeli sekarang tersimpan di ElKabron, bukan di vendor. Untuk acara 350–600 tiket, tidak ada lagi potongan platform di atas biaya payment gateway."
+  - name: "GRO Walk-in System"
+    stack: ["React"]
+    replaces: "Kertas dan HT"
+    duration: "4 bulan"
+    team: "solo"
+    flow:
+      - "Hostess mencatat tamu walk-in"
+      - "Sistem menampilkan meja yang benar-benar kosong"
+      - "Status meja berubah: kosong → terisi → kotor"
+      - "Tim lantai menerima notifikasi meja siap"
+      - "Antrian tamu tercatat, bukan diingat"
+    evidence: "internal"
+    detail: "Aplikasi tablet untuk staf lapangan. Status meja — kosong, kotor, atau sudah dipesan — terlihat dalam hitungan detik. Antrian tamu walk-in tercatat digital, bukan diingat. Waktu tunggu tamu turun dari sekitar 5 menit jadi 1 menit."
+  - name: "Infrastruktur, Jaringan & Keamanan"
+    stack: ["GCP", "Python", "Next.js", "VLAN"]
+    replaces: "Topologi jaringan lama dan pengawasan CCTV"
+    duration: "6 bulan"
+    team: "solo"
+    flow:
+      - "Internet utama masuk ke lokasi"
+      - "Jalur dipisah: internet tamu, POS, dan printer"
+      - "Aplikasi berjalan di GCP"
+      - "CCTV menutup seluruh area"
+      - "Rekaman diakses terpusat"
+    evidence: "internal"
+    detail: "Topologi jaringan dirancang ulang dari nol. Internet, jalur POS, dan printer dipisahkan supaya satu gangguan tidak menjatuhkan semuanya, lalu cloud dirapikan di GCP. Internet sekarang menutup seluruh area — POS dan tablet order berjalan lancar di setiap section. CCTV diupgrade dengan penempatan dan akses rekaman yang dirancang ulang: kehilangan yang dulu butuh berhari-hari untuk ditelusuri sekarang selesai jauh lebih cepat."
+results:
+  - "Komisi berulang hilang. Vendor memotong lebih dari 12% per tiket, belum termasuk pajak. Pada 350–600 tiket per acara, itu bukan angka kecil — dan sekarang tidak lagi keluar."
+  - "Reservasi berskala tanpa menambah orang. 100–300 reservasi per hari ditangani sistem yang sama, tanpa tim reservasi yang membengkak."
+  - "Tamu menunggu seperempat waktunya. Lima menit jadi satu menit, tanpa staf tambahan."
+  - "Infrastruktur berhenti jadi hambatan. Kehilangan yang dulu butuh berhari-hari ditelusuri sekarang selesai cepat, dan POS serta tablet order tetap lancar di setiap section."
+  - "Data pembeli kembali ke perusahaan. Daftar tamu satu acara bisa dipakai untuk acara berikutnya — kampanye tidak lagi mulai dari nol."
+  - "Tiga departemen membaca angka yang sama. Kitchen, Front Office, dan Finance tidak lagi menyusun versi sendiri-sendiri."
+---
+
+## Keadaan awal
+
+ElKabron sudah punya operasional yang berjalan. Justru itu sumber masalahnya.
+
+Reservasi bergantung pada vendor pihak ketiga yang mahal dan tidak bisa mengikuti aturan venue: tata letak meja berubah mengikuti acara, minimum spend berbeda per area, dan permintaan tamu sering datang mendadak. Tiket event ditangani platform luar yang memotong **lebih dari 12% per tiket — belum termasuk pajak** — tidak memberi akses ke data pembeli, dan menampilkan promosi yang tidak sejalan dengan posisi brand mereka. Di lapangan, GRO mengoordinasikan meja kosong lewat kertas dan HT.
+
+Tidak ada satu bagian pun yang rusak sendiri-sendiri. Yang bermasalah: **tidak ada satu sistem yang memegang data yang sama.**
+
+## Keputusan: membangun, bukan menyewa
+
+Membeli sistem terlihat lebih murah di awal. Tapi tidak ada produk di katalog yang mengenal aturan venue ini — minimum spend per area, tata letak yang bergeser tiap acara, dan antrian walk-in yang tidak bisa menunggu vendor menjawab tiket dukungan.
+
+Dengan 100–300 reservasi per hari dan ratusan tiket per acara, **setiap persen komisi dan setiap menit waktu tunggu berlipat cepat**. Yang menentukan bukan harga lisensinya, tapi berapa lama sebuah perubahan bisa ditunggu.
+
+Itu sebabnya sistemnya dibangun sendiri, satu per satu, dimulai dari yang paling mahal kalau dibiarkan: reservasi.
+
+Harga dari kendali penuh itu nyata. Seluruh perawatan jatuh ke satu orang, dan tidak ada vendor yang bisa ditelepon ketika sistem berhenti.

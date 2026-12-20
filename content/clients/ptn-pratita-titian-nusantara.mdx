@@ -1,0 +1,46 @@
+---
+title: "PTN (Pratita Titian Nusantara)"
+sector: "Aviation Ground Handling"
+location: "Indonesia"
+role: "Software Engineer"
+period: "2023"
+tier: "large"
+cover: "/project/ptn-01.png"
+summary: "Sistem operasional ground handling untuk salah satu operator terbesar di Indonesia — kini bagian dari Celebi Aviation."
+stats:
+  - value: "27"
+    label: "bandara dilayani"
+  - value: "500–700"
+    label: "karyawan"
+  - value: "3"
+    label: "engineer"
+  - value: "1 tahun"
+    label: "pengerjaan"
+systems:
+  - name: "Airport Ground Handling ERP"
+    stack: ["PHP", "CodeIgniter", "PostgreSQL"]
+    flow:
+      - "Kru dijadwalkan per shift"
+      - "Sistem memeriksa batas jam kerja sesuai regulasi penerbangan"
+      - "Kendaraan apron dijadwalkan perawatan per unit"
+      - "Aktivitas handling dicatat per kejadian"
+      - "Jejak audit tersimpan dan bisa ditelusuri"
+    replaces: "Spreadsheet manual dan jadwal di papan"
+    duration: "1 tahun"
+    team: "3 engineer"
+    detail: "Sistem terpusat yang memegang tiga hal yang saling bergantung: rostering shift yang menghitung batas jam kerja kru sesuai regulasi penerbangan, jadwal perawatan kendaraan apron (GSE) yang tercatat per unit sehingga kendaraan yang mendekati batas pemakaian terlihat sebelum rusak, dan audit trail untuk setiap aktivitas handling — bukan untuk pengawasan, tapi karena industri ini akan diminta menjelaskannya."
+results:
+  - "Jadwal kru tidak lagi dicocokkan manual terhadap batas jam kerja."
+  - "Perawatan GSE terjadwal per unit, bukan mengandalkan ingatan."
+  - "Setiap aktivitas handling punya jejak yang bisa ditelusuri."
+  - "Rekap manual antar bagian berhenti."
+  - "Satu sistem untuk 27 bandara, bukan 27 cara kerja."
+---
+
+## Keadaan awal
+
+Ground handling adalah pekerjaan yang dihitung dalam menit. Satu pesawat mendarat, dan sejumlah hal harus terjadi sebelum ia lepas landas lagi: kru di posisi yang benar, peralatan yang tidak rusak, bahan bakar, katering, bagasi. Kalau satu bagian telat, pesawat telat — dan keterlambatan itu dihitung dalam uang.
+
+Tapi penjadwalan kru dan perawatan kendaraan apron masih berjalan di spreadsheet, dan kepatuhan jam kerja kru dicocokkan dengan tangan. Di **27 bandara** dengan **500–700 karyawan**, itu berarti jadwal yang tidak punya satu tempat untuk dilihat.
+
+Masalahnya bukan lambat. Masalahnya: **di darat, kesalahan tidak bisa dibatalkan.** Pesawat sudah berangkat sebelum laporan kesalahannya selesai ditulis.

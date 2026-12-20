@@ -1,0 +1,56 @@
+---
+title: "AdMeasurement"
+category: "Hardware & Edge AI"
+role: "Founder"
+founded: "2024"
+featured: 2
+status: "Aktif"
+stack: ["Raspberry Pi 5", "Hailo-8L", "OpenCV", "Python"]
+flow:
+  - "Kamera menangkap lalu lintas di lokasi"
+  - "Perangkat memproses video secara lokal"
+  - "Deteksi kendaraan, orang, dan durasi berhenti"
+  - "Hanya statistik yang dikirim keluar"
+  - "Data tersedia per titik dan per jam"
+summary: "Perangkat pengukuran audiens iklan luar ruang yang memproses video di lokasi — bukan di cloud. 15 titik aktif, akurasi 90–98%."
+stats:
+  - value: "15"
+    label: "titik aktif"
+  - value: "90–98%"
+    label: "akurasi deteksi"
+  - value: "26 TOPS"
+    label: "kapasitas AI"
+  - value: "<$100"
+    label: "biaya perangkat"
+highlights:
+  - "Video diproses di perangkat; hanya statistik yang dikirim."
+  - "Raspberry Pi 5 dengan akselerator Hailo-8L."
+  - "Dirancang tahan panas untuk kondisi luar ruang Indonesia."
+---
+
+## Masalah
+
+Iklan luar ruang tertinggal dari iklan digital dalam satu hal mendasar: pengukurannya. Klien membayar untuk billboard tanpa pernah tahu berapa orang yang benar-benar melihatnya.
+
+Penyedia yang ada menjawab dengan kamera industri dan server pusat. Hasilnya mahal, boros bandwidth, dan menimbulkan pertanyaan lain — siapa yang menyimpan rekaman wajah dan plat nomor, dan untuk berapa lama.
+
+## Yang dibangun
+
+Perangkat pengukuran berbasis edge computing. Video diproses **di lokasi**, di dalam perangkat itu sendiri, dan yang dikirim ke server hanya statistik: jumlah kendaraan, jumlah orang, waktu pandang, dan lama berhenti.
+
+Yang dihitung bukan sekadar "ada orang lewat". Ada pembedaan kendaraan dan pejalan kaki, arah pergerakan, dan durasi berhenti di depan layar — angka yang bisa dipakai untuk menjawab pertanyaan pemasang iklan, bukan cuma pertanyaan teknis.
+
+## Keputusan: privasi sebagai batasan desain, bukan fitur tambahan
+
+Ada dua cara membangun sistem seperti ini. Yang pertama mengirim video ke cloud lalu memprosesnya di sana — lebih mudah, lebih cepat dikembangkan, dan lebih fleksibel.
+
+Cara itu ditolak sejak awal, bukan karena privasi terdengar bagus di halaman pemasaran, tapi karena **video yang tidak pernah meninggalkan lokasi tidak bisa bocor**. Itu satu-satunya alasan yang bisa dipertahankan ketika ada yang bertanya.
+
+Konsekuensinya nyata: perangkat harus cukup kuat memproses sendiri, harus tahan panas di lokasi tanpa pendingin ruangan, dan harus tetap akurat meski jaringan di lokasi buruk.
+
+## Hasil
+
+- **15 titik aktif**, dengan akurasi 90–98%.
+- Biaya perangkat di bawah penyedia lama — bukan karena komponennya lebih murah, tapi karena arsitekturnya tidak membutuhkan server mahal.
+- Video tidak pernah meninggalkan lokasi. Yang dikirim hanya angka.
+- Dikerjakan delapan bulan oleh satu orang, dengan satu rekan.

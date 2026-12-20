@@ -30,8 +30,11 @@ export function Navbar() {
           <Link href="/about" className="hover:text-black dark:hover:text-white transition-colors">
             About
           </Link>
-          <Link href="/projects" className="hover:text-black dark:hover:text-white transition-colors">
-            Projects
+          <Link href="/clients" className="hover:text-black dark:hover:text-white transition-colors">
+            Clients
+          </Link>
+          <Link href="/ventures" className="hover:text-black dark:hover:text-white transition-colors">
+            Ventures
           </Link>
           <Link href="/blog" className="hover:text-black dark:hover:text-white transition-colors">
             Writing
@@ -69,7 +72,8 @@ export function Navbar() {
               <div className="flex flex-col gap-4">
                 <NavLink href="/">Home</NavLink>
                 <NavLink href="/about">About</NavLink>
-                <NavLink href="/projects">Projects</NavLink>
+                <NavLink href="/clients">Clients</NavLink>
+                <NavLink href="/ventures">Ventures</NavLink>
                 <NavLink href="/blog">Writing</NavLink>
               </div>
 

@@ -1,0 +1,50 @@
+---
+title: "Lintas Arta"
+sector: "Telekomunikasi & Layanan Pembayaran"
+location: "Indonesia"
+role: "Lead Software Engineer"
+period: "2023"
+tier: "large"
+summary: "Sistem penilaian risiko dan persetujuan proyek untuk bagian dari Indosat Ooredoo Hutchison — menyimpan alasan keputusan, bukan cuma hasilnya."
+stats:
+  - value: "5"
+    label: "engineer"
+  - value: "1 tahun"
+    label: "pengerjaan"
+  - value: "Berjenjang"
+    label: "alur persetujuan"
+  - value: "Permanen"
+    label: "jejak keputusan"
+systems:
+  - name: "PSA & PCA Risk System"
+    stack: ["Laravel", "PHP", "PostgreSQL"]
+    flow:
+      - "Proyek diajukan"
+      - "Parameter risiko diisi pengaju"
+      - "Risk scoring menghitung dengan ambang yang sama untuk semua"
+      - "Persetujuan berjalan berjenjang"
+      - "Jejak keputusan tersimpan permanen"
+    replaces: "Formulir risiko berbasis Excel dan kertas"
+    duration: "1 tahun"
+    team: "5 engineer"
+    detail: "Sistem yang menyimpan penilaiannya, bukan cuma hasilnya. Risk scoring menghitung tingkat risiko dari parameter yang diisi pengaju, dengan ambang yang sama untuk semua orang — penilaian berhenti bergantung pada siapa yang kebetulan meninjau. Persetujuan berjenjang mengikuti struktur organisasi dengan posisi berkas terlihat kapan saja. Jejak keputusan tersimpan permanen: siapa menilai, atas dasar apa, dan kapan."
+results:
+  - "Berkas tidak lagi hilang di antara meja."
+  - "Setiap proyek punya dasar penilaian yang bisa dibaca ulang bertahun kemudian."
+  - "Waktu persetujuan bisa dipantau, bukan ditanyakan."
+  - "Auditor mendapat catatan yang sudah ada, bukan direkonstruksi."
+---
+
+## Keadaan awal
+
+Setiap proyek baru di korporasi sebesar ini harus melewati dua gerbang sebelum uang keluar: pengajuan proyek, lalu pemeriksaan risiko. Analisisnya dikerjakan tim, hasilnya disusun di Excel, dan persetujuannya berjalan berjenjang di atas kertas.
+
+Dua hal hilang dalam proses itu. Yang pertama **kecepatan** — berkas berpindah meja, dan tidak ada yang tahu di meja siapa. Yang kedua, dan ini yang lebih mahal: **jejak alasannya**.
+
+Beberapa bulan kemudian, ketika auditor bertanya *"mengapa proyek ini dinilai risiko rendah?"*, jawabannya ada di file Excel seseorang yang mungkin sudah pindah departemen.
+
+## Keputusan: menyimpan alasannya, bukan cuma hasilnya
+
+Sistem yang hanya menyimpan status akhir akan menyelesaikan masalah kecepatan — dan meninggalkan masalah yang lebih mahal.
+
+Yang dibangun menyimpan **proses penilaiannya**: parameter yang diisi, ambang yang dipakai, siapa yang meninjau, dan kapan. Karena keputusan yang tidak bisa dijelaskan ulang tidak bisa dipertahankan saat diperiksa.

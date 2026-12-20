@@ -1,0 +1,50 @@
+---
+title: "Goro Arena"
+sector: "Fasilitas Olahraga"
+location: "Makassar, Indonesia"
+role: "Lead Software Engineer"
+period: "2023"
+tier: "medium"
+summary: "Booking lapangan dan kasir jadi satu sistem untuk venue olahraga terbesar di Makassar — menghentikan lapangan yang terjual dua kali."
+stats:
+  - value: "7"
+    label: "lapangan"
+  - value: "2"
+    label: "engineer"
+  - value: "1 tahun"
+    label: "pengerjaan"
+  - value: "1"
+    label: "sumber jadwal"
+systems:
+  - name: "Booking & POS Terpadu"
+    stack: ["Web App", "Payment Gateway", "Receipt Printer"]
+    flow:
+      - "Pemain memesan lapangan secara online"
+      - "Jadwal yang sama terlihat di kasir fisik"
+      - "Slot terkunci untuk kedua kanal sekaligus"
+      - "Sewa lapangan, kantin, dan alat masuk satu kasir"
+      - "Omzet harian terlihat pemilik tanpa rekap"
+    replaces: "Booking manual dan kasir terpisah"
+    duration: "1 tahun"
+    team: "2 engineer"
+    detail: "Jadwal lapangan yang dipesan online langsung terlihat di kasir fisik, sehingga slot yang sudah terisi tidak bisa dijual lagi — bukan karena stafnya lebih teliti, tapi karena sistemnya tidak menyediakan pilihan itu. Sewa lapangan, minuman, dan sewa raket masuk ke aliran kasir yang sama, dengan satu laporan di akhir hari. Pemilik melihat omzet harian dari seluruh sumber tanpa menunggu rekap manual."
+results:
+  - "Lapangan tidak lagi terjual dua kali."
+  - "Kasir tidak lagi mencatat di dua tempat berbeda."
+  - "Pemilik melihat omzet harian dari semua sumber sekaligus."
+  - "Rekap tutup buku berhenti dikerjakan tangan."
+---
+
+## Keadaan awal
+
+Booking lapangan dicatat manual, dan kasir berjalan sebagai sistem terpisah.
+
+Dua sistem yang tidak saling bicara akan **menjual lapangan yang sama dua kali** — dan yang menemukannya adalah pemain yang sudah datang dan sudah ganti sepatu.
+
+Selain itu, uang masuk dari tiga sumber berbeda: sewa lapangan, kantin, dan penyewaan alat. Semuanya dicatat di tempat masing-masing, lalu direkap di akhir hari.
+
+## Keputusan: satu jadwal, satu kasir, satu malam yang tidak perlu direkap
+
+Menambahkan sistem booking di atas kasir yang sudah ada akan menyelesaikan sebagian masalah — dan menciptakan yang baru, karena sekarang ada dua tempat yang mengaku tahu lapangan mana yang kosong.
+
+Jadi yang dibangun bukan aplikasi tambahan, tapi satu sumber kebenaran: jadwal yang sama dibaca booking online dan kasir fisik. Ketika keduanya melihat daftar yang sama, double-booking berhenti jadi soal kedisiplinan staf dan jadi soal desain sistem.

@@ -1,5 +1,6 @@
 import { getBlogPosts } from "@/lib/blog";
-import { getProjects } from "@/lib/projects";
+import { getVentures } from "@/lib/ventures";
+import { getClients } from "@/lib/clients";
 
 export const baseUrl = "https://ishamashi.com"; // Ganti URL domain lu
 
@@ -9,15 +10,18 @@ export default async function sitemap() {
     lastModified: post.metadata.publishedAt,
   }));
 
-  const projects = getProjects().map((project) => ({
-    url: `${baseUrl}/projects/${project.metadata.slug}`,
-    lastModified: project.metadata.publishedAt,
+  const ventures = getVentures().map((venture) => ({
+    url: `${baseUrl}/ventures/${venture.metadata.slug}`,
   }));
 
-  const routes = ["", "/blog", "/projects", "/about"].map((route) => ({
+  const clients = getClients().map((client) => ({
+    url: `${baseUrl}/clients/${client.metadata.slug}`,
+  }));
+
+  const routes = ["", "/blog", "/clients", "/ventures", "/about"].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date().toISOString().split("T")[0],
   }));
 
-  return [...routes, ...blogs, ...projects];
+  return [...routes, ...clients, ...ventures, ...blogs];
 }

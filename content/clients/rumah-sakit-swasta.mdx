@@ -1,0 +1,48 @@
+---
+title: "Rumah Sakit Swasta"
+sector: "Layanan Kesehatan"
+location: "Depok, Indonesia"
+role: "Software Engineer"
+period: "2020"
+tier: "large"
+cover: "/project/simrs-01.png"
+confidential: true
+summary: "Sistem informasi rumah sakit: pendaftaran, rekam medis, rawat inap, dan klaim BPJS — untuk rumah sakit swasta yang melayani tiga kecamatan."
+stats:
+  - value: "3"
+    label: "kecamatan dilayani"
+  - value: "50+"
+    label: "kunjungan per hari"
+  - value: "6 bulan"
+    label: "pengerjaan"
+  - value: "Solo"
+    label: "engineer"
+systems:
+  - name: "Hospital Information System"
+    stack: ["PHP", "MySQL", "Bootstrap"]
+    flow:
+      - "Pasien mendaftar dan mendapat nomor serta status"
+      - "Dokter membuka rekam medis tanpa memesan berkas"
+      - "Resep langsung terlihat di apotek"
+      - "Tindakan tercatat dan tagihan terbentuk di kasir"
+      - "Tanggungan BPJS dihitung sistem"
+    replaces: "Berkas kertas dan catatan Excel"
+    duration: "6 bulan"
+    team: "solo"
+    detail: "Pendaftaran dan antrian dengan nomor dan status, sehingga pasien tahu sedang menunggu apa. Rekam medis digital yang dibuka dokter tanpa memesan berkas lebih dulu. Alur poli, apotek, dan kasir berbagi satu data — resep yang ditulis dokter langsung terlihat di apotek, dan tagihannya terbentuk di kasir tanpa disalin ulang. Ditambah perhitungan tanggungan BPJS dan asuransi, serta ketersediaan kamar rawat inap yang terlihat langsung."
+results:
+  - "Berkas tidak lagi berpindah meja secara fisik."
+  - "Resep sampai ke apotek tanpa disalin tangan."
+  - "Tagihan terbentuk dari tindakan yang benar-benar tercatat."
+  - "Tanggungan BPJS dihitung sistem, bukan tangan."
+  - "Ketersediaan kamar terlihat tanpa menelepon ruang rawat."
+  - "Riwayat pasien tersimpan, bukan menumpuk di lemari."
+---
+
+## Keadaan awal
+
+Pasien datang, lalu berkasnya berpindah dari pendaftaran ke poli, dari poli ke apotek, dari apotek ke kasir. Tiap perpindahan punya antreannya sendiri, dan tiap antrean menunggu berkas yang sama.
+
+Yang terlihat seperti pasien menunggu dokter sebenarnya sering kali **pasien menunggu kertasnya berpindah**. Di rumah sakit yang melayani tiga kecamatan dengan lebih dari **50 kunjungan per hari**, antrean itu bukan ketidaknyamanan kecil — ia menentukan berapa pasien yang bisa dilayani dalam sehari.
+
+Nama rumah sakit tidak disebut atas permintaan klien. Isi, skala, dan modulnya ditulis apa adanya.
