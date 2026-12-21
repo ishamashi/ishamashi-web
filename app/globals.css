@@ -259,3 +259,16 @@ figure[data-rehype-pretty-code-figure] code {
 .paper-serif {
   font-family: var(--font-newsreader), Georgia, "Times New Roman", serif;
 }
+
+/*
+ * Navbar menempel di atas layar, jadi judul yang dituju tautan daftar isi harus
+ * berhenti di bawah navbar, bukan tertutup olehnya. 96px = tinggi navbar 64px
+ * ditambah jarak baca 32px.
+ */
+.paper-body h2,
+.paper-body h3,
+.paper-body h4,
+.prose h2,
+.prose h3 {
+  scroll-margin-top: 6rem;
+}
