@@ -52,16 +52,32 @@ export default async function VenturePage({ params }: VentureParams) {
   }
 
   const { metadata, content } = venture;
+  const pageUrl = absoluteUrl(`/ventures/${slug}`);
+  const related = getVentures()
+    .filter((item) => item.metadata.slug !== slug)
+    .slice(0, 3);
 
   return (
     <section className="container mx-auto max-w-2xl py-20 px-4">
-      <Link
-        href="/ventures"
-        className="inline-flex items-center text-sm text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors mb-10"
-      >
-        <ArrowLeft className="w-4 h-4 mr-2" />
-        Semua ventures
-      </Link>
+      <nav aria-label="Breadcrumb" className="mb-10">
+        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-500">
+          <li>
+            <Link href="/" className="transition-colors hover:text-black dark:hover:text-white">
+              Beranda
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href="/ventures" className="transition-colors hover:text-black dark:hover:text-white">
+              Ventures
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="max-w-[16rem] truncate text-zinc-700 dark:text-zinc-300">
+            {metadata.title}
+          </li>
+        </ol>
+      </nav>
 
       <header className="mb-12">
         <p className="text-xs uppercase tracking-[0.18em] text-zinc-500 mb-4">
@@ -96,16 +112,33 @@ export default async function VenturePage({ params }: VentureParams) {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "CreativeWork",
-            name: metadata.title,
-            description: metadata.summary,
-            inLanguage: "id-ID",
-            url: absoluteUrl(`/ventures/${slug}`),
-            author: {
-              "@type": "Person",
-              name: SITE_NAME,
-              url: SITE_URL,
-            },
+            "@graph": [
+              {
+                "@type": "CreativeWork",
+                "@id": `${pageUrl}#work`,
+                name: metadata.title,
+                description: metadata.summary,
+                inLanguage: "id-ID",
+                url: pageUrl,
+                creator: {
+                  "@type": "Person",
+                  name: SITE_NAME,
+                  url: SITE_URL,
+                },
+                ...(metadata.stack && metadata.stack.length > 0
+                  ? { keywords: metadata.stack.join(", ") }
+                  : {}),
+                ...(metadata.founded ? { dateCreated: metadata.founded } : {}),
+              },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  { "@type": "ListItem", position: 1, name: "Beranda", item: SITE_URL },
+                  { "@type": "ListItem", position: 2, name: "Ventures", item: absoluteUrl("/ventures") },
+                  { "@type": "ListItem", position: 3, name: metadata.title, item: pageUrl },
+                ],
+              },
+            ],
           }),
         }}
       />
@@ -171,6 +204,25 @@ export default async function VenturePage({ params }: VentureParams) {
                 className="border-l-2 border-zinc-900 dark:border-zinc-100 pl-4 text-zinc-700 dark:text-zinc-300 leading-relaxed"
               >
                 {item}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {related.length > 0 && (
+        <section className="mt-16">
+          <h2 className="text-sm uppercase tracking-[0.18em] text-zinc-500 mb-6">Venture lain</h2>
+
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-zinc-200 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-800">
+            {related.map((item) => (
+              <li key={item.metadata.slug} className="bg-white dark:bg-black">
+                <Link href={`/ventures/${item.metadata.slug}`} className="group block px-5 py-4">
+                  <span className="block text-sm font-medium underline-offset-4 group-hover:underline">
+                    {item.metadata.title}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-zinc-500">{item.metadata.category}</span>
+                </Link>
               </li>
             ))}
           </ul>

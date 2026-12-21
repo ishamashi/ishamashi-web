@@ -35,6 +35,15 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
   },
   robots: { index: true, follow: true },
+  // Token verifikasi Bing Webmaster Tools. Dipilih lewat meta tag, bukan file
+  // XML di public/, supaya tokennya ikut terversi dan tidak terhapus sebagai
+  // file asing. Token ini bukan rahasia - tugasnya justru membuktikan bahwa
+  // domain ini memang milik pemilik akun Bing.
+  verification: {
+    other: {
+      "msvalidate.01": "B8A599F212E9E8DC96F32373483DBE03",
+    },
+  },
 };
 
 const personSchema = {
@@ -72,7 +81,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="antialiased scroll-smooth" suppressHydrationWarning>
+    <html lang="id" className="antialiased scroll-smooth" suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
