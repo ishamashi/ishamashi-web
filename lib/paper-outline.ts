@@ -11,7 +11,27 @@ export type OutlineEntry = {
   level: 2 | 3;
   text: string;
   id: string;
+  number: string;
 };
+
+/**
+ * Penomoran bagian: "1", "2", lalu subbagian "2.1", "2.2". Dipakai daftar isi
+ * di halaman dan juga PDF, supaya nomor yang terlihat di keduanya sama.
+ */
+export function createSectionCounter() {
+  let section = 0;
+  let sub = 0;
+
+  return (level: 2 | 3): string => {
+    if (level === 2) {
+      section += 1;
+      sub = 0;
+      return String(section);
+    }
+    sub += 1;
+    return `${section}.${sub}`;
+  };
+}
 
 export function slugifyHeading(text: string): string {
   return text
@@ -29,6 +49,7 @@ export function slugifyHeading(text: string): string {
  */
 export function extractOutline(markdown: string): OutlineEntry[] {
   const outline: OutlineEntry[] = [];
+  const nextNumber = createSectionCounter();
   let inFence = false;
 
   for (const line of markdown.split("\n")) {
@@ -41,11 +62,13 @@ export function extractOutline(markdown: string): OutlineEntry[] {
     const match = /^(#{2,3})\s+(.+?)\s*$/.exec(line);
     if (!match) continue;
 
+    const level = match[1].length === 2 ? 2 : 3;
     const text = match[2].replace(/[*_`]/g, "").trim();
     outline.push({
-      level: match[1].length === 2 ? 2 : 3,
+      level,
       text,
       id: slugifyHeading(text),
+      number: nextNumber(level),
     });
   }
 

@@ -55,11 +55,7 @@ Perangkat terdiri dari enam bagian:
 
 Data mengalir melalui dua jalur yang bertemu di Raspberry Pi:
 
-```
-Kamera     --> Raspberry Pi 5 --> Modul AI  --> Agregat
-Modul ESP  --> Raspberry Pi 5 --------------> Agregat
-Agregat    --> Modem --> Server
-```
+<SensorArchitecture />
 
 Video diproses sepenuhnya di perangkat. Yang keluar hanya statistik: jumlah kendaraan, jumlah orang, lama berhenti, dan perkiraan waktu pandang. Tidak ada frame yang dikirim, dan tidak ada yang disimpan di server.
 
@@ -139,7 +135,9 @@ Perangkat mencapai kondisi stabil setelah **4 bulan trial and error**, dihitung 
 
 Dihitung dari perancangan dan riset awal, totalnya **6 bulan** sampai perangkat tidak lagi bermasalah dan perangkat lunaknya tidak lagi menghasilkan bug.
 
-Rasio itu layak dicatat: dua pertiga dari total waktu dihabiskan untuk membuat perangkat bertahan, bukan untuk membuatnya bekerja.
+<TimelineFigure />
+
+> Dua pertiga dari total waktu pengerjaan habis untuk membuat perangkat bertahan, bukan untuk membuatnya bekerja.
 
 ## Hasil
 

@@ -31,10 +31,10 @@ export default function PapersPage() {
   const papers = getPapers();
 
   return (
-    <section className="container mx-auto max-w-2xl py-24 px-4">
+    <section className="container mx-auto max-w-6xl py-24 px-4">
       <header className="mb-16">
         <h1 className="text-5xl font-bold tracking-tight mb-6">Papers</h1>
-        <p className="text-xl text-zinc-500 leading-relaxed">
+        <p className="max-w-2xl text-xl text-zinc-500 leading-relaxed">
           Dokumen teknis, bukan catatan. Satu pertanyaan, batasannya dinyatakan di depan, dan
           bagian yang gagal ikut ditulis.
         </p>
@@ -64,7 +64,7 @@ export default function PapersPage() {
 
               <p className="mt-1 text-sm text-zinc-500">{paper.metadata.subtitle}</p>
 
-              <p className="mt-3 text-sm leading-relaxed text-zinc-500">{paper.metadata.summary}</p>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-500">{paper.metadata.summary}</p>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-zinc-400">

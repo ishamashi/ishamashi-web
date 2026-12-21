@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Newsreader } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AUTHOR, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/seo";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+
+// Isi paper memakai serif supaya terbaca sebagai dokumen, bukan artikel blog.
+// Judul bagian tetap sans supaya masih satu keluarga dengan sisa situs.
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  variable: "--font-newsreader",
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
 
 // Bagian metadata di app/layout.tsx (tanpa images di openGraph & twitter)
 export const metadata: Metadata = {
@@ -81,7 +90,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className="antialiased scroll-smooth" suppressHydrationWarning>
+    <html
+      lang="id"
+      className={`${inter.variable} ${newsreader.variable} antialiased scroll-smooth`}
+      suppressHydrationWarning
+    >
       <head>
         <script
           type="application/ld+json"

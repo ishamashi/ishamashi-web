@@ -1,4 +1,5 @@
 import PDFDocument from "pdfkit";
+import { createSectionCounter } from "./paper-outline";
 import type { Paper } from "./papers";
 
 /**
@@ -199,6 +200,7 @@ export async function renderPaperPdf(paper: Paper): Promise<Buffer> {
 
   // ---------- Isi ----------
   const lines = content.split("\n");
+  const nextNumber = createSectionCounter();
   let index = 0;
 
   const ensureSpace = (needed: number) => {
@@ -210,6 +212,41 @@ export async function renderPaperPdf(paper: Paper): Promise<Buffer> {
     const line = lines[index];
 
     if (!line.trim()) {
+      index += 1;
+      continue;
+    }
+
+    // Komponen gambar dari MDX tidak bisa dirender di PDF. Padanannya
+    // digambar sebagai teks supaya isinya tetap ada di dokumen cetak.
+    const diagram =
+      line.trim() === "<SensorArchitecture />"
+        ? [
+            "Jalur visual : Kamera CCTV -> Raspberry Pi 5 -> Modul AI (26 TOPS) -> Agregat",
+            "Jalur radio  : Modul ESP   -> Raspberry Pi 5 ----------------------> Agregat",
+            "Pengiriman   : Agregat -> Modem -> Server",
+          ].join("\n")
+        : line.trim() === "<TimelineFigure />"
+          ? [
+              "Perancangan, riset, dan perakitan : 2 bulan  [=====             ]",
+              "Trial and error di lapangan        : 4 bulan  [==============    ]",
+              "Total sampai stabil                : 6 bulan",
+            ].join("\n")
+          : null;
+
+    if (diagram) {
+      doc.font("Courier").fontSize(8.5);
+      const height = doc.heightOfString(diagram, { width: CONTENT_WIDTH - 20, lineGap: 1 }) + 16;
+      ensureSpace(height + 8);
+
+      const top = doc.y;
+      doc.save().rect(MARGIN_X, top, CONTENT_WIDTH, height).fill(CODE_BG).restore();
+      doc
+        .fillColor("#27272A")
+        .font("Courier")
+        .fontSize(8.5)
+        .text(diagram, MARGIN_X + 10, top + 8, { width: CONTENT_WIDTH - 20, lineGap: 1 });
+      doc.y = top + height + 12;
+      doc.x = MARGIN_X;
       index += 1;
       continue;
     }
@@ -246,14 +283,17 @@ export async function renderPaperPdf(paper: Paper): Promise<Buffer> {
     if (heading) {
       const isSection = heading[1].length === 2;
       doc.moveDown(isSection ? 1.1 : 0.7);
-      ensureSpace(isSection ? 56 : 40);
+      // Sisakan ruang untuk judul beserta beberapa baris isinya, supaya judul
+      // tidak tertinggal sendirian di dasar halaman.
+      ensureSpace(isSection ? 130 : 96);
 
+      const number = nextNumber(isSection ? 2 : 3);
       doc.x = MARGIN_X;
       doc
         .font("Helvetica-Bold")
         .fontSize(isSection ? 14 : 11)
         .fillColor(INK)
-        .text(sanitize(heading[2].replace(/[*_`]/g, "")), {
+        .text(`${number}. ${sanitize(heading[2].replace(/[*_`]/g, ""))}`, {
           width: CONTENT_WIDTH,
           lineGap: 1.5,
         });
@@ -377,6 +417,32 @@ export async function renderPaperPdf(paper: Paper): Promise<Buffer> {
       const isLastBullet = !/^[-*]\s+/.test(lines[index + 1] ?? "");
       doc.moveDown(isLastBullet ? 0.7 : 0.25);
       index += 1;
+      continue;
+    }
+
+    // Kutipan tarik
+    if (line.trimStart().startsWith("> ")) {
+      const quoted: string[] = [];
+      while (index < lines.length && lines[index].trimStart().startsWith("> ")) {
+        quoted.push(lines[index].trimStart().slice(2));
+        index += 1;
+      }
+
+      const quoteText = sanitize(quoted.join(" "));
+      doc.font("Helvetica-Bold").fontSize(12.5);
+      const quoteHeight = doc.heightOfString(quoteText, { width: CONTENT_WIDTH - 24, lineGap: 3 });
+      ensureSpace(quoteHeight + 16);
+
+      const quoteTop = doc.y;
+      doc.save().rect(MARGIN_X, quoteTop, 2, quoteHeight).fill("#2563EB").restore();
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(12.5)
+        .fillColor(INK)
+        .text(quoteText, MARGIN_X + 18, quoteTop, { width: CONTENT_WIDTH - 24, lineGap: 3 });
+
+      doc.y = quoteTop + quoteHeight + 20;
+      doc.x = MARGIN_X;
       continue;
     }
 

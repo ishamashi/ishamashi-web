@@ -144,3 +144,118 @@ figure[data-rehype-pretty-code-figure] code {
 :not(pre) > code {
   @apply bg-zinc-100 dark:bg-zinc-800 px-1 py-0.5 rounded text-sm font-medium text-pink-600 dark:text-pink-400 before:content-none after:content-none;
 }
+
+/*
+ * Penomoran bagian paper.
+ *
+ * Angka diambil dari CSS counter, bukan ditulis di isi MDX, supaya isinya tetap
+ * bersih dan nomornya ikut menyesuaikan sendiri kalau bagian ditambah atau
+ * dihapus. Daftar isi di samping halaman memakai aturan yang sama dari
+ * lib/paper-outline.ts.
+ */
+.paper-body {
+  counter-reset: paper-section;
+}
+
+.paper-body h2 {
+  counter-increment: paper-section;
+  counter-reset: paper-subsection;
+}
+
+.paper-body h2::before {
+  content: counter(paper-section) ". ";
+  color: #2563eb;
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-body h3 {
+  counter-increment: paper-subsection;
+}
+
+.paper-body h3::before {
+  content: counter(paper-section) "." counter(paper-subsection) ". ";
+  color: #2563eb;
+  font-variant-numeric: tabular-nums;
+}
+
+.dark .paper-body h2::before,
+.dark .paper-body h3::before {
+  color: #60a5fa;
+}
+
+/*
+ * Kutipan tarik: satu kalimat yang sengaja dikeluarkan dari paragraf supaya
+ * jadi tempat mata berhenti. Tanda kutip bawaan typography dimatikan karena
+ * kalimatnya sudah berdiri sendiri.
+ */
+.paper-body blockquote {
+  border-left: 2px solid #2563eb;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  padding-left: 1.5rem;
+  margin-block: 2.5rem;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.45;
+  font-style: normal;
+  letter-spacing: -0.01em;
+  quotes: none;
+  color: #18181b;
+}
+
+.dark .paper-body blockquote {
+  border-left-color: #60a5fa;
+  color: #fafafa;
+}
+
+.paper-body blockquote p::before,
+.paper-body blockquote p::after {
+  content: none;
+}
+
+.paper-body blockquote p {
+  margin: 0;
+}
+
+/*
+ * Tipografi isi paper.
+ *
+ * Badan teks memakai serif supaya halaman ini terbaca sebagai dokumen, bukan
+ * artikel. Judul bagian dan blok kode tetap memakai huruf situs, jadi tidak
+ * terasa keluar dari gaya keseluruhan.
+ */
+.paper-body {
+  font-family: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  font-size: 1.0625rem;
+}
+
+.paper-body h2,
+.paper-body h3,
+.paper-body h4 {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.paper-body blockquote {
+  font-family: var(--font-newsreader), Georgia, serif;
+}
+
+.paper-body code,
+.paper-body pre,
+.paper-body table {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Label di dalam gambar (kotak diagram, nama tahap, angka bulan) tetap sans:
+ * teks kecil berukuran 11-13px lebih tajam dalam sans daripada serif.
+ */
+.figure-ui {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Abstrak memakai serif yang sama dengan isi, supaya terbaca satu dokumen. */
+.paper-serif {
+  font-family: var(--font-newsreader), Georgia, "Times New Roman", serif;
+}
