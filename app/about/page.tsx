@@ -14,10 +14,10 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <section className="container mx-auto max-w-5xl py-20 px-4">
+    <section className="container mx-auto max-w-6xl py-20 px-4">
       {/* --- PART 1: EXECUTIVE HEADER & VENTURES --- */}
       <div className="mb-24">
-        <header className="mb-16 max-w-3xl">
+        <header className="mb-16 max-w-2xl">
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">Icho Ishamashi.</h1>
           <h2 className="text-xl md:text-2xl font-medium text-zinc-600 dark:text-zinc-300 mb-6">Entrepreneur &amp; Systems Operator</h2>
           <div className="space-y-4 text-lg text-zinc-500 leading-relaxed">
@@ -46,7 +46,7 @@ export default function AboutPage() {
               </div>
               <h4 className="font-bold text-xl mb-1">PT Arta Pranala Karya</h4>
               <p className="text-xs text-zinc-500 mb-3 uppercase tracking-wider font-semibold">Principal &amp; Project Structuring · Property &amp; Commercial Infrastructure</p>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-3xl">Structuring and overseeing private residential and villa development projects and commercial IT/surveillance infrastructure (Network &amp; CCTV) in Jakarta &amp; Bali. Focused on structured contracts, budget and margin control, risk mitigation, and disciplined execution through local operating teams.</p>
+              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">Structuring and overseeing private residential and villa development projects and commercial IT/surveillance infrastructure (Network &amp; CCTV) in Jakarta &amp; Bali. Focused on structured contracts, budget and margin control, risk mitigation, and disciplined execution through local operating teams.</p>
             </div>
 
             {/* Venture 2 */}

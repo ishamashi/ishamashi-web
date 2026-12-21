@@ -20,7 +20,7 @@ export default function BlogPage() {
   });
 
   return (
-    <section className="container mx-auto max-w-4xl py-24 px-4">
+    <section className="container mx-auto max-w-6xl py-24 px-4">
       {/* HEADER: Editorial Style */}
       <header className="mb-20 border-b border-zinc-100 dark:border-zinc-800 pb-12">
         <h1 className="text-5xl font-bold tracking-tight mb-6 text-zinc-900 dark:text-zinc-50">Writing.</h1>
@@ -41,7 +41,7 @@ export default function BlogPage() {
               {/* Konten Utama */}
               <div className="flex-1">
                 <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{post.metadata.title}</h2>
-                <p className="text-zinc-500 leading-relaxed mb-4">{post.metadata.summary}</p>
+                <p className="mb-4 max-w-2xl text-zinc-500 leading-relaxed">{post.metadata.summary}</p>
 
                 <div className="flex items-center text-sm font-medium text-blue-600 dark:text-blue-400 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
                   Read Essay <ArrowRight className="w-4 h-4 ml-2" />

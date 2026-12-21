@@ -19,7 +19,7 @@ export function Navbar() {
 
   return (
     <nav className="border-b border-zinc-100 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50">
-      <div className="container mx-auto max-w-5xl px-4 h-16 flex items-center justify-between">
+      <div className="container mx-auto max-w-6xl px-4 h-16 flex items-center justify-between">
         {/* LOGO (Desktop & Mobile Bar) */}
         <Link href="/" className="font-bold text-lg tracking-tight hover:text-blue-600 transition-colors z-50">
           ishamashi<span className="text-blue-600">.</span>

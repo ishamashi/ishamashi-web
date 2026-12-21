@@ -94,79 +94,83 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
   }
 
   return (
-    <section className="container mx-auto max-w-2xl py-20 px-4">
-      {/* Kembali ke daftar tulisan, bukan ke beranda: navbar sudah menyediakan
-          tautan beranda, jadi mundur ke beranda berarti mundur dua langkah. */}
-      <Link
-        href="/blog"
-        className="text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 mb-8 inline-block transition-colors"
-      >
-        ← Back to writing
-      </Link>
+    <section className="container mx-auto max-w-6xl py-20 px-4">
+      {/* Bingkai mengikuti lebar halaman lain; kolom baca selebar blok paper (56.5rem) dipusatkan di
+          dalamnya supaya tidak menggantung di kiri dengan sisa ruang di kanan. */}
+      <div className="mx-auto w-full max-w-[56.5rem]">
+        {/* Kembali ke daftar tulisan, bukan ke beranda: navbar sudah menyediakan
+            tautan beranda, jadi mundur ke beranda berarti mundur dua langkah. */}
+        <Link
+          href="/blog"
+          className="text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 mb-8 inline-block transition-colors"
+        >
+          ← Back to writing
+        </Link>
 
-      {/* Header */}
-      <div className="mb-10">
-        <h1 className="text-3xl font-bold tracking-tighter mb-2">{post.metadata.title}</h1>
-        <div className="flex justify-between items-center text-sm text-zinc-600 dark:text-zinc-400 mt-2">
-          <time dateTime={toIsoDate(post.metadata.publishedAt)}>
-            {formatDateID(post.metadata.publishedAt)}
-          </time>
+        {/* Header */}
+        <div className="mb-10">
+          <h1 className="text-3xl font-bold tracking-tighter mb-2">{post.metadata.title}</h1>
+          <div className="flex justify-between items-center text-sm text-zinc-600 dark:text-zinc-400 mt-2">
+            <time dateTime={toIsoDate(post.metadata.publishedAt)}>
+              {formatDateID(post.metadata.publishedAt)}
+            </time>
+          </div>
         </div>
-      </div>
 
-      {/* JSON-LD: membantu mesin pencari mengaitkan artikel dengan penulisnya */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            headline: post.metadata.title,
-            description: post.metadata.summary,
-            datePublished: toIsoDate(post.metadata.publishedAt),
-            dateModified: toIsoDate(post.metadata.publishedAt),
-            keywords: post.metadata.tags?.join(", "),
-            inLanguage: "id-ID",
-            // Google membaca gambar dari schema, bukan dari og:image.
-            // URL menunjuk ke endpoint opengraph-image yang digenerate per artikel.
-            image: {
-              "@type": "ImageObject",
-              url: absoluteUrl(`/blog/${slug}/opengraph-image`),
-              width: 1200,
-              height: 630,
-            },
-            mainEntityOfPage: {
-              "@type": "WebPage",
-              "@id": absoluteUrl(`/blog/${slug}`),
-            },
-            author: {
-              "@type": "Person",
-              name: SITE_NAME,
-              url: SITE_URL,
-            },
-            publisher: {
-              "@type": "Person",
-              name: SITE_NAME,
-              url: SITE_URL,
-            },
-          }),
-        }}
-      />
-
-      {/* Artikel Content */}
-      <article lang="id" className="prose prose-zinc dark:prose-invert max-w-none">
-        <MDXRemote
-          source={post.content}
-          options={{
-            mdxOptions: {
-              // remark-gfm: wajib untuk tabel, strikethrough, dan autolink (fitur GFM)
-              remarkPlugins: [remarkGfm],
-              // @ts-ignore - kadang typescript rewel sama tipe plugin, ignore aja aman
-              rehypePlugins: [[rehypePrettyCode, prettyCodeOptions]],
-            },
+        {/* JSON-LD: membantu mesin pencari mengaitkan artikel dengan penulisnya */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "BlogPosting",
+              headline: post.metadata.title,
+              description: post.metadata.summary,
+              datePublished: toIsoDate(post.metadata.publishedAt),
+              dateModified: toIsoDate(post.metadata.publishedAt),
+              keywords: post.metadata.tags?.join(", "),
+              inLanguage: "id-ID",
+              // Google membaca gambar dari schema, bukan dari og:image.
+              // URL menunjuk ke endpoint opengraph-image yang digenerate per artikel.
+              image: {
+                "@type": "ImageObject",
+                url: absoluteUrl(`/blog/${slug}/opengraph-image`),
+                width: 1200,
+                height: 630,
+              },
+              mainEntityOfPage: {
+                "@type": "WebPage",
+                "@id": absoluteUrl(`/blog/${slug}`),
+              },
+              author: {
+                "@type": "Person",
+                name: SITE_NAME,
+                url: SITE_URL,
+              },
+              publisher: {
+                "@type": "Person",
+                name: SITE_NAME,
+                url: SITE_URL,
+              },
+            }),
           }}
         />
-      </article>
+
+        {/* Artikel Content */}
+        <article lang="id" className="prose prose-zinc dark:prose-invert max-w-none">
+          <MDXRemote
+            source={post.content}
+            options={{
+              mdxOptions: {
+                // remark-gfm: wajib untuk tabel, strikethrough, dan autolink (fitur GFM)
+                remarkPlugins: [remarkGfm],
+                // @ts-ignore - kadang typescript rewel sama tipe plugin, ignore aja aman
+                rehypePlugins: [[rehypePrettyCode, prettyCodeOptions]],
+              },
+            }}
+          />
+        </article>
+      </div>
     </section>
   );
 }

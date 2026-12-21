@@ -54,7 +54,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen overflow-x-hidden">
       {/* --- HERO SECTION --- */}
-      <section className="container mx-auto max-w-5xl px-4 py-20 md:py-32 flex flex-col items-start gap-6">
+      <section className="container mx-auto max-w-6xl px-4 py-20 md:py-32 flex flex-col items-start gap-6">
         <Badge variant="outline" className="px-3 py-1.5 border-zinc-300 text-zinc-600 h-auto whitespace-normal text-left flex items-start max-w-full">
           <span className="leading-snug">Based in Bali, Indonesia</span>
         </Badge>
@@ -82,7 +82,7 @@ export default function Home() {
 
       {/* --- VENTURES & COLLABORATIONS STRIP --- */}
       <section className="border-y border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/20">
-        <div className="container mx-auto max-w-5xl px-4 py-10">
+        <div className="container mx-auto max-w-6xl px-4 py-10">
           <p className="text-center text-xs font-medium text-zinc-400 uppercase tracking-widest mb-8">Ventures &amp; Past Collaborations</p>
           <div className="flex flex-wrap justify-center items-center gap-x-8 gap-y-6 opacity-60 grayscale hover:grayscale-0 transition-all duration-500 text-center">
             <span className="text-lg md:text-xl font-bold text-zinc-600 dark:text-zinc-400">El Kabron Bali</span>
@@ -99,7 +99,7 @@ export default function Home() {
       </section>
 
       {/* --- HOW I OPERATE (REPLACING "BEYOND THE CODE") --- */}
-      <section className="container mx-auto max-w-5xl px-4 py-20 border-b border-zinc-100 dark:border-zinc-800">
+      <section className="container mx-auto max-w-6xl px-4 py-20 border-b border-zinc-100 dark:border-zinc-800">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
           <div className="md:col-span-4">
             <h2 className="text-3xl font-bold tracking-tight mb-4">How I Operate.</h2>
@@ -136,7 +136,7 @@ export default function Home() {
 
       {/* --- FEATURED VENTURES & WORK --- */}
       <section className="bg-zinc-50 dark:bg-zinc-900/50 py-20 border-y border-zinc-100 dark:border-zinc-800">
-        <div className="container mx-auto max-w-5xl px-4">
+        <div className="container mx-auto max-w-6xl px-4">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4">
             <div>
               <h2 className="text-2xl font-bold tracking-tight mb-2">Ventures &amp; Selected Work</h2>
@@ -186,7 +186,7 @@ export default function Home() {
       </section>
 
       {/* --- LATEST NOTES --- */}
-      <section className="container mx-auto max-w-5xl px-4 py-20">
+      <section className="container mx-auto max-w-6xl px-4 py-20">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4">
           <div>
             <h2 className="text-2xl font-bold tracking-tight mb-2">Notes &amp; Perspectives</h2>
@@ -220,7 +220,7 @@ export default function Home() {
       </section>
 
       {/* --- PHILOSOPHY SECTION --- */}
-      <section className="container mx-auto max-w-5xl px-4 py-24">
+      <section className="container mx-auto max-w-6xl px-4 py-24">
         <div className="border-t border-zinc-200 dark:border-zinc-800 mb-16"></div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
