@@ -1,0 +1,162 @@
+---
+title: "Mengukur Impresi OOH di Bawah $100 per Unit"
+subtitle: "Dua sensor, satu perangkat: penglihatan dan radio"
+summary: "Perangkat edge AI seharga di bawah $100 untuk mengukur impresi iklan luar ruang, dan kegagalan-kegagalan yang baru muncul setelah perangkat ditinggal sendirian di lokasi tanpa listrik dan tanpa internet."
+publishedAt: "2026-12-21"
+category: "Hardware & Edge AI"
+status: "Terbit"
+keywords: ["OOH", "Edge AI", "Raspberry Pi", "Hailo", "Computer Vision", "RF Sensing", "Privasi"]
+stats:
+  - value: "15"
+    label: "titik terpasang"
+  - value: "90–98%"
+    label: "akurasi deteksi"
+  - value: "<$100"
+    label: "biaya per unit"
+  - value: "6 bulan"
+    label: "riset sampai stabil"
+abstract: "Pengukuran impresi iklan luar ruang masih bergantung pada sensus manual atau perangkat industri yang mahal. Paper ini melaporkan perangkat pengganti berbasis edge AI seharga di bawah $100 per unit yang menggabungkan dua jenis sensor — kamera dan radio — beserta arsitekturnya, hasil ukurnya, dan sembilan jenis kegagalan yang baru muncul setelah perangkat dipasang di lokasi tanpa listrik, tanpa internet, dan tanpa pengawasan."
+---
+
+## Masalah
+
+Pengukuran impresi iklan luar ruang bergantung pada dua hal: sensus manual yang mahal dan lambat, atau perangkat sensor industri yang harganya jauh di atas nilai satu titik pemasangan.
+
+Akibatnya sebagian besar titik tidak diukur sama sekali. Ruang billboard dijual berdasarkan perkiraan, dan dibeli berdasarkan perkiraan yang sama.
+
+Pertanyaan paper ini sempit dan bisa diuji: bisakah impresi diukur otomatis, di lokasi tanpa listrik dan tanpa internet, dengan biaya per unit di bawah $100?
+
+## Batasan
+
+Tujuh batasan berikut menentukan bentuk akhir perangkat, bukan sebaliknya.
+
+| Batasan | Konsekuensi desain |
+|---|---|
+| **Ukuran** | Perangkat tidak boleh besar. Ruang pemasangan di billboard terbatas, dan perangkat besar langsung menarik perhatian. |
+| **Listrik** | Sebagian lokasi tidak punya sumber daya. Daya harus diambil dari billboard itu sendiri. |
+| **Jaringan** | Sebagian lokasi tidak punya internet. Koneksi harus dibuat, bukan disewa. |
+| **Cuaca** | Seluruh perangkat berada di luar ruang. Hujan, panas, dan debu adalah kondisi operasi normal. |
+| **Suhu** | Inferensi berjalan terus-menerus, dan modul AI menghasilkan panas yang tidak kecil di dalam kotak tertutup. |
+| **Biaya** | Di bawah $100 per unit, termasuk seluruh komponen. |
+| **Privasi** | Identitas individu tidak boleh keluar dari perangkat. |
+
+Batasan ukuran dan suhu saling mengunci: mengecilkan perangkat berarti mengurangi ruang pendingin, dan pendingin yang lebih baik menaikkan biaya.
+
+## Arsitektur
+
+Perangkat terdiri dari enam bagian:
+
+- **Kamera CCTV** sebagai sensor visual
+- **Raspberry Pi 5** sebagai pengendali
+- **Modul AI Hailo-8L** (26 TOPS) terhubung ke Raspberry Pi
+- **Modul ESP** sebagai sensor radio dan pengawas perangkat
+- **Modem** untuk pengiriman data
+- **Kabel penghubung** antar modul
+
+Data mengalir melalui dua jalur yang bertemu di Raspberry Pi:
+
+```
+Kamera     --> Raspberry Pi 5 --> Modul AI  --> Agregat
+Modul ESP  --> Raspberry Pi 5 --------------> Agregat
+Agregat    --> Modem --> Server
+```
+
+Video diproses sepenuhnya di perangkat. Yang keluar hanya statistik: jumlah kendaraan, jumlah orang, lama berhenti, dan perkiraan waktu pandang. Tidak ada frame yang dikirim, dan tidak ada yang disimpan di server.
+
+Ini bukan pilihan ideologis melainkan konsekuensi teknis. Mengirim video dari 15 titik lewat modem seluler akan menghabiskan biaya koneksi jauh lebih besar daripada biaya perangkatnya sendiri.
+
+## Sensor radio
+
+Kamera hanya melihat apa yang ada di dalam bidang pandangnya, pada saat cahaya cukup. Dua kondisi itu tidak selalu terpenuhi: kendaraan yang melintas cepat, orang di balik badan billboard, dan malam hari adalah titik buta yang tidak bisa ditutup dengan menambah kamera.
+
+Karena itu perangkat memakai sensor kedua. Modul ESP memindai frame radio di sekitarnya — perangkat yang memancarkan sinyal WiFi dan Bluetooth — lalu menghitung keberadaannya.
+
+Peran modul ini ada empat:
+
+**Menghitung perangkat.** Jumlah perangkat yang terdeteksi di sekitar titik menjadi ukuran keramaian yang tidak bergantung pada cahaya dan tidak terhalang sudut pandang.
+
+**Mengukur lama tinggal.** Dengan mencocokkan keberadaan perangkat yang sama antarinterval pemindaian, sistem memperkirakan berapa lama seseorang berada di sekitar titik. Durasi inilah yang membedakan orang yang lewat dari orang yang benar-benar berhenti — pembeda terpenting antara sekadar lalu lintas dan impresi.
+
+**Menjadi pengawas perangkat.** Modul ini memegang peran watchdog: memastikan perangkat tetap hidup dan tetap terhubung. Peran ini kecil kelihatannya, tapi justru inilah yang menutup kegagalan paling berbahaya — perangkat yang menyala tapi tidak mengirim apa pun.
+
+**Memantau lalu lintas yang tidak terlihat kamera.** Kendaraan dan orang yang membawa perangkat aktif terhitung walaupun tidak masuk bidang pandang kamera.
+
+Penggabungan dua sensor ini bukan penjumlahan. Kamera memberi kepastian visual dan klasifikasi objek; radio memberi cakupan yang tidak bergantung pandangan dan cahaya. Titik lemah keduanya berbeda, sehingga hasil gabungannya lebih tahan terhadap kondisi lapangan daripada salah satunya saja.
+
+Yang perlu ditegaskan: sensor radio tidak menggantikan kamera. Ia tidak bisa membedakan orang dari kendaraan, dan tidak bisa mengukur arah pandang. Ia hanya menambah satu dimensi yang tidak dimiliki kamera — keberadaan.
+
+## Yang tidak berhasil
+
+Bagian ini yang biasanya dihilangkan dari laporan semacam ini. Justru bagian inilah yang menentukan bentuk akhir perangkat.
+
+Perangkat pertama tidak bertahan. Kegagalan muncul berurutan, dan hampir semuanya baru terlihat setelah perangkat dipasang — bukan di meja kerja.
+
+### Perangkat terbakar
+
+Inferensi tanpa henti membuat modul AI bekerja pada beban penuh sepanjang hari. Pada desain awal, panas yang keluar melebihi yang bisa dilepas casing. Beberapa unit berhenti permanen — bukan karena kesalahan perangkat lunak, tapi karena komponennya meleleh.
+
+### Panas sebagai persoalan utama
+
+Setelah unit pertama terbakar, jelas bahwa pendinginan bukan detail tambahan melainkan bagian dari desain. Perangkat berjalan di dalam kotak tertutup, di bawah matahari, sambil melakukan komputasi berat. Ketiga kondisi itu saling memperburuk.
+
+Mengecilkan perangkat memperparah masalah ini: ruang lebih sempit berarti udara yang bisa bergerak juga lebih sedikit.
+
+### Lokasi tanpa listrik
+
+Sebagian titik sama sekali tidak punya sumber daya. Solusi yang akhirnya dipakai adalah mengambil daya dari billboard itu sendiri. Sederhana untuk ditulis, rumit untuk dikerjakan — instalasi listrik billboard tidak pernah dirancang menampung beban tambahan yang berjalan 24 jam.
+
+### Lokasi tanpa internet
+
+Sebagian titik juga tidak punya jaringan. Solusinya bukan menyewa koneksi, melainkan memodifikasi modem yang terhubung langsung ke perangkat, lalu mengubah firmware-nya agar kondisinya bisa dipantau dan koneksinya dijaga tetap hidup.
+
+Modifikasi firmware inilah yang kemudian membuka masalah berikutnya.
+
+### Internet mati tanpa notifikasi
+
+Ini kegagalan yang paling berbahaya karena tidak terlihat. Perangkat tetap menyala, kamera tetap merekam, inferensi tetap berjalan — tapi datanya tidak pernah sampai ke server. Tidak ada yang error. Tidak ada yang berbunyi.
+
+Dari sisi sistem, perangkat tampak sehat. Dari sisi data, titik itu sudah mati berhari-hari. Peran watchdog pada modul ESP lahir dari kejadian ini.
+
+### Data korup
+
+Perangkat yang kehilangan daya mendadak di tengah proses penulisan menghasilkan berkas yang tidak utuh. Setelah beberapa kejadian, penulisan data harus dibuat tahan terhadap pemutusan daya, bukan sekadar cepat.
+
+### Modul gagal terhubung, dan gagal setelah terpasang
+
+Ada dua bentuk kegagalan yang berbeda. Pertama, modul yang tidak terdeteksi saat perakitan — mudah ditemukan. Kedua, modul yang berfungsi sempurna di meja kerja lalu berhenti berfungsi beberapa hari setelah dipasang. Bentuk kedua ini yang mahal, karena setiap kejadian berarti kunjungan ke lokasi.
+
+### Ukuran
+
+Desain awal terlalu besar untuk dipasang rapi di billboard. Pengecilan perangkat memaksa desain ulang tata letak internal, yang kembali bertabrakan dengan masalah panas.
+
+### Cuaca dan casing
+
+Karena seluruh perangkat berada di luar ruang, casing menjadi komponen yang menentukan. Desain 3D print memegang peran besar: bentuk, aliran udara, dan penyegelan harus dirancang bersamaan. Casing yang rapat mengunci panas; casing yang berventilasi kemasukan air.
+
+## Waktu
+
+Perangkat mencapai kondisi stabil setelah **4 bulan trial and error**, dihitung sejak unit pertama dipasang di lapangan — bukan sejak gambar desain selesai.
+
+Dihitung dari perancangan dan riset awal, totalnya **6 bulan** sampai perangkat tidak lagi bermasalah dan perangkat lunaknya tidak lagi menghasilkan bug.
+
+Rasio itu layak dicatat: dua pertiga dari total waktu dihabiskan untuk membuat perangkat bertahan, bukan untuk membuatnya bekerja.
+
+## Hasil
+
+| | |
+|---|---|
+| Titik terpasang | 15 |
+| Akurasi deteksi | 90–98% |
+| Kapasitas komputasi | 26 TOPS |
+| Biaya per unit | di bawah $100 |
+| Waktu sampai stabil | 6 bulan |
+
+Angka akurasi tidak seragam di semua titik. Variasinya ditentukan kondisi pemasangan: sudut kamera, jarak ke jalur pandang, dan seberapa banyak elemen yang menghalangi.
+
+## Kesimpulan
+
+Pendekatan ini layak ketika tiga hal berlaku bersamaan: titik pemasangan tidak punya listrik dan internet, perangkat harus tidak terlihat, dan biaya per unit adalah batasan keras.
+
+Pendekatan ini **tidak** layak ketika lokasi sudah punya listrik dan jaringan yang stabil. Dalam kondisi itu biaya perangkat bukan lagi hambatan utama, dan sensor industri yang sudah teruji akan lebih murah secara total — karena yang mahal bukan perangkat kerasnya, melainkan biaya perawatan di lapangan.
+
+Pelajaran yang paling bertahan bukan soal model deteksinya. Model bisa diganti kapan saja. Yang menentukan adalah casing, pendinginan, dan pemantauan — tiga hal yang tidak muncul di diagram arsitektur mana pun, dan justru menghabiskan dua pertiga waktu pengerjaan.

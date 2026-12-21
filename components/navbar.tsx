@@ -36,6 +36,9 @@ export function Navbar() {
           <Link href="/ventures" className="hover:text-black dark:hover:text-white transition-colors">
             Ventures
           </Link>
+          <Link href="/papers" className="hover:text-black dark:hover:text-white transition-colors">
+            Papers
+          </Link>
           <Link href="/blog" className="hover:text-black dark:hover:text-white transition-colors">
             Writing
           </Link>
@@ -74,6 +77,7 @@ export function Navbar() {
                 <NavLink href="/about">About</NavLink>
                 <NavLink href="/clients">Clients</NavLink>
                 <NavLink href="/ventures">Ventures</NavLink>
+                <NavLink href="/papers">Papers</NavLink>
                 <NavLink href="/blog">Writing</NavLink>
               </div>
 

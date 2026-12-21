@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getBlogPosts } from "@/lib/blog";
 import { getClients } from "@/lib/clients";
+import { getPapers } from "@/lib/papers";
 import { getVentures } from "@/lib/ventures";
 import { SITE_URL } from "@/lib/seo";
 
@@ -30,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const indexes = [
     entry("/clients", { changeFrequency: "weekly", priority: 0.9 }),
     entry("/ventures", { changeFrequency: "monthly", priority: 0.9 }),
+    entry("/papers", { changeFrequency: "monthly", priority: 0.85 }),
     entry("/blog", { changeFrequency: "weekly", priority: 0.8 }),
     entry("/about", { changeFrequency: "monthly", priority: 0.7 }),
   ];
@@ -49,6 +51,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })
   );
 
+  const papers = getPapers().map((paper) =>
+    entry(`/papers/${paper.metadata.slug}`, {
+      lastModified: paper.metadata.publishedAt,
+      changeFrequency: "yearly",
+      priority: 0.7,
+    })
+  );
+
   const posts = getBlogPosts().map((post) =>
     entry(`/blog/${post.metadata.slug}`, {
       lastModified: post.metadata.publishedAt,
@@ -57,5 +67,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })
   );
 
-  return [...home, ...indexes, ...clients, ...ventures, ...posts];
+  return [...home, ...indexes, ...clients, ...ventures, ...papers, ...posts];
 }
