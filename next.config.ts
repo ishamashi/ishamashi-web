@@ -43,6 +43,12 @@ const legacyProjectRedirects: { source: string; destination: string }[] = [
 ];
 
 const nextConfig: NextConfig = {
+  // pdfkit memuat font bawaannya lewat path relatif terhadap paketnya sendiri.
+  // Kalau di-bundle ke dalam route, path itu hilang dan pembuatan PDF gagal
+  // dengan "Cannot find module './standard-fonts/Helvetica.cjs'". Membiarkannya
+  // sebagai paket eksternal membuat folder paketnya ikut terbawa utuh.
+  serverExternalPackages: ["pdfkit"],
+
   async redirects() {
     return legacyProjectRedirects.map((rule) => ({
       ...rule,
