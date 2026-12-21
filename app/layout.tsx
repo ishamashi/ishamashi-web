@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Inter, Newsreader } from "next/font/google";
+import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
@@ -10,11 +11,17 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 // Isi paper memakai serif supaya terbaca sebagai dokumen, bukan artikel blog.
 // Judul bagian tetap sans supaya masih satu keluarga dengan sisa situs.
-const newsreader = Newsreader({
-  subsets: ["latin"],
+//
+// Font-nya di-host sendiri, bukan diambil lewat next/font/google: Newsreader
+// punya dua sumbu (opsz dan wght), dan loader Turbopack di Vercel gagal
+// me-resolve modul font-nya ("queries have exactly one entry"), sehingga build
+// sesekali mati. Berkas statis tidak punya masalah itu.
+const newsreader = localFont({
+  src: "./fonts/newsreader-latin-var.woff2",
   variable: "--font-newsreader",
-  weight: ["400", "500", "600"],
+  weight: "200 800",
   display: "swap",
+  fallback: ["Georgia", "Times New Roman", "serif"],
 });
 
 // Bagian metadata di app/layout.tsx (tanpa images di openGraph & twitter)
