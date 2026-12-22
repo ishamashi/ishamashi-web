@@ -3,14 +3,29 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ArrowRight } from "lucide-react";
+import { FileText } from "lucide-react";
 import { getBlogPosts } from "@/lib/blog";
 import { getClients } from "@/lib/clients";
 import { getVentures } from "@/lib/ventures";
+import { getPapers } from "@/lib/papers";
+import { extractOutline, readingTimeMinutes } from "@/lib/paper-outline";
+import { formatDateID } from "@/lib/format-date";
 
 export default function Home() {
   const latestPosts = getBlogPosts()
     .sort((a, b) => new Date(b.metadata.publishedAt).getTime() - new Date(a.metadata.publishedAt).getTime())
     .slice(0, 3);
+
+  // Paper tampil satu saja: yang terbaru. Bentuknya sengaja dibedakan dari
+  // catatan blog — paper adalah dokumen, jadi yang ditonjolkan judul, abstrak,
+  // kerangka isi, dan angkanya; bukan baris tanggal bertumpuk seperti catatan.
+  const latestPaper = getPapers()[0];
+  const paperOutline = latestPaper
+    ? extractOutline(latestPaper.content)
+        .filter((entry) => entry.level === 2)
+        .slice(0, 6)
+    : [];
+  const paperMinutes = latestPaper ? readingTimeMinutes(latestPaper.content) : 0;
 
   // Beranda bisa menampilkan klien dan venture sekaligus, jadi keduanya
   // disamakan dulu ke satu bentuk kartu.
@@ -184,6 +199,104 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* --- PAPER TERBARU --- */}
+      {latestPaper && (
+        <section className="container mx-auto max-w-6xl px-4 py-20 border-b border-zinc-100 dark:border-zinc-800">
+          <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2563EB] dark:text-[#60A5FA]">
+                Paper terbaru
+              </p>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight">Dokumen, bukan catatan</h2>
+            </div>
+            <Link href="/papers" className="hidden text-sm font-medium hover:underline md:block">
+              Semua paper →
+            </Link>
+          </div>
+
+          <article className="group overflow-hidden rounded-2xl border border-zinc-200 transition-colors hover:border-[#2563EB]/40 dark:border-zinc-800 dark:hover:border-[#60A5FA]/40">
+            <div className="grid gap-x-10 gap-y-8 p-6 md:p-10 lg:grid-cols-[minmax(0,1fr)_13rem]">
+              <div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] uppercase tracking-[0.16em] text-zinc-400">
+                  <span className="font-semibold text-[#2563EB] dark:text-[#60A5FA]">
+                    {latestPaper.metadata.category}
+                  </span>
+                  <span aria-hidden>·</span>
+                  <span>{latestPaper.metadata.status}</span>
+                  <span aria-hidden>·</span>
+                  <span>{formatDateID(latestPaper.metadata.publishedAt)}</span>
+                  <span aria-hidden>·</span>
+                  <span>{paperMinutes} menit baca</span>
+                </div>
+
+                <h3 className="paper-serif mt-4 max-w-2xl text-3xl font-medium leading-[1.15] tracking-tight md:text-[2.5rem]">
+                  <Link
+                    href={`/papers/${latestPaper.metadata.slug}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {latestPaper.metadata.title}
+                  </Link>
+                </h3>
+
+                <p className="mt-3 text-zinc-500">{latestPaper.metadata.subtitle}</p>
+
+                <p className="paper-serif mt-5 line-clamp-3 max-w-2xl text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  {latestPaper.metadata.abstract}
+                </p>
+
+                <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+                  <Link
+                    href={`/papers/${latestPaper.metadata.slug}`}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8]"
+                  >
+                    Baca paper <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <a
+                    href={`/papers/${latestPaper.metadata.slug}/pdf`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-500 transition-colors hover:text-black dark:hover:text-white"
+                  >
+                    <FileText className="h-4 w-4" /> PDF
+                  </a>
+                </div>
+              </div>
+
+              <aside className="lg:border-l lg:border-zinc-100 lg:pl-8 dark:lg:border-zinc-800">
+                <p className="text-[11px] uppercase tracking-[0.16em] text-zinc-400">Isi</p>
+                <ol className="mt-3 space-y-1.5">
+                  {paperOutline.map((entry) => (
+                    <li key={entry.id} className="flex gap-2 text-xs leading-snug text-zinc-500">
+                      <span className="tabular-nums text-[#2563EB] dark:text-[#60A5FA]">
+                        {entry.number}
+                      </span>
+                      <span className="line-clamp-2">{entry.text}</span>
+                    </li>
+                  ))}
+                </ol>
+              </aside>
+            </div>
+
+            {latestPaper.metadata.stats && latestPaper.metadata.stats.length > 0 && (
+              <div className="grid grid-cols-2 gap-px border-t border-zinc-100 bg-zinc-100 md:grid-cols-4 dark:border-zinc-800 dark:bg-zinc-800">
+                {latestPaper.metadata.stats.map((stat) => (
+                  <div key={stat.label} className="bg-white px-6 py-5 md:px-10 dark:bg-zinc-950">
+                    <p className="text-2xl font-semibold tracking-tight">{stat.value}</p>
+                    <p className="mt-1 text-xs text-zinc-500">{stat.label}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </article>
+
+          <div className="mt-6 md:hidden">
+            <Link href="/papers" className="text-sm font-medium hover:underline">
+              Semua paper →
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* --- LATEST NOTES --- */}
       <section className="container mx-auto max-w-6xl px-4 py-20">

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, FileText } from "lucide-react";
 import { getPapers } from "@/lib/papers";
 import { absoluteUrl } from "@/lib/seo";
+import { formatDateID } from "@/lib/format-date";
 
 export const metadata: Metadata = {
   title: "Papers",
@@ -10,22 +11,6 @@ export const metadata: Metadata = {
     "Dokumen teknis yang lebih panjang daripada artikel: satu pertanyaan, batasannya dinyatakan, dan kegagalannya ikut dilaporkan.",
   alternates: { canonical: absoluteUrl("/papers") },
 };
-
-const MONTHS_ID = [
-  "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-  "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
-];
-
-// Tanggal dibaca dari string YYYY-MM-DD, bukan lewat new Date(), supaya tidak
-// bergeser sehari di zona waktu negatif.
-function formatDateID(value: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "");
-  if (!match) return value;
-  const [, year, month, day] = match;
-  const index = Number(month) - 1;
-  if (index < 0 || index > 11) return value;
-  return `${Number(day)} ${MONTHS_ID[index]} ${year}`;
-}
 
 export default function PapersPage() {
   const papers = getPapers();

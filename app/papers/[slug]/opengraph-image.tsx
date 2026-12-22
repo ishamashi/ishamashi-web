@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getPapers } from "@/lib/papers";
+import { formatDateID } from "@/lib/format-date";
 
 export const runtime = "nodejs";
 export const alt = "Paper oleh Icho Ishamashi";
@@ -8,20 +9,6 @@ export const size = {
   height: 630,
 };
 export const contentType = "image/png";
-
-const MONTHS_ID = [
-  "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-  "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
-];
-
-function formatDateID(value: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "");
-  if (!match) return value ?? "";
-  const [, year, month, day] = match;
-  const index = Number(month) - 1;
-  if (index < 0 || index > 11) return value;
-  return `${Number(day)} ${MONTHS_ID[index]} ${year}`;
-}
 
 // OG image per paper. Aksen kuning dipakai supaya pratinjau tautan bisa
 // dibedakan dari klien (biru-hijau) dan venture (ungu) tanpa membaca teks.

@@ -10,22 +10,9 @@ import { getPaper, getPapers } from "@/lib/papers";
 import { extractOutline, readingTimeMinutes } from "@/lib/paper-outline";
 import { rehypeHeadingIds } from "@/lib/rehype-heading-ids";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/seo";
+import { formatDateID } from "@/lib/format-date";
 
 type PaperParams = { params: Promise<{ slug: string }> };
-
-const MONTHS_ID = [
-  "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-  "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
-];
-
-function formatDateID(value: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "");
-  if (!match) return value;
-  const [, year, month, day] = match;
-  const index = Number(month) - 1;
-  if (index < 0 || index > 11) return value;
-  return `${Number(day)} ${MONTHS_ID[index]} ${year}`;
-}
 
 export async function generateMetadata({ params }: PaperParams): Promise<Metadata> {
   const { slug } = await params;

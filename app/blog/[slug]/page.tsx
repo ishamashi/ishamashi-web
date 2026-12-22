@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_NAME, SITE_URL, absoluteUrl, toIsoDate } from "@/lib/seo";
+import { formatDateID } from "@/lib/format-date";
 import rehypePrettyCode from "rehype-pretty-code"; // <--- Import ini
 import remarkGfm from "remark-gfm"; // <--- Tabel & fitur GFM
 
@@ -13,22 +14,6 @@ type BlogParams = { params: Promise<{ slug: string }> };
 // Alasannya: new Date("2026-12-13") dianggap tengah malam UTC, sehingga di
 // zona waktu negatif tanggalnya bisa mundur sehari. Pembacaan string bebas
 // dari masalah itu dan hasilnya sama di server mana pun.
-const MONTHS_ID = [
-  "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-  "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
-];
-
-function formatDateID(value: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "");
-  if (!match) return value;
-
-  const [, year, month, day] = match;
-  const monthIndex = Number(month) - 1;
-  if (monthIndex < 0 || monthIndex > 11) return value;
-
-  return `${Number(day)} ${MONTHS_ID[monthIndex]} ${year}`;
-}
-
 // SEO per artikel: tanpa ini semua artikel mewarisi judul root layout,
 // sehingga mesin pencari melihat semua halaman sebagai halaman yang sama.
 export async function generateMetadata({ params }: BlogParams): Promise<Metadata> {
