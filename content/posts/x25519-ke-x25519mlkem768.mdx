@@ -1,0 +1,127 @@
+---
+title: "Mengubah X25519 ke X25519MLKEM768: Satu Baris, Dua Algoritma"
+publishedAt: "2026-12-22"
+summary: "Cuma satu direktif nginx yang berubah kemarin. Tapi yang berubah bukan tampilan situs, melainkan asumsi tentang siapa yang bisa membaca lalu lintas ini sepuluh tahun lagi."
+tags: ["Security", "Post-Quantum", "TLS", "Infrastructure"]
+---
+
+Kemarin satu direktif di nginx berubah. Selesai dalam hitungan menit, dan tidak ada yang kelihatan berbeda setelahnya: halaman tetap terbuka, tidak ada klien yang protes, tidak ada lonjakan latensi, tidak ada alert.
+
+Yang berubah bukan yang bisa dilihat. Yang berubah adalah siapa yang nanti bisa membaca lalu lintas ini.
+
+## Satu baris yang berubah
+
+Kurva pertukaran kunci saya ganti dari `X25519` menjadi `X25519MLKEM768`:
+
+```nginx
+ssl_protocols TLSv1.2 TLSv1.3;
+ssl_ecdh_curve X25519MLKEM768:X25519;
+```
+
+Urutannya penting. Yang pertama adalah preferensi, yang kedua adalah jaring pengaman untuk klien yang belum mengenal nama grup baru itu.
+
+Kalau dibaca sepintas, ini pekerjaan konfigurasi biasa. Sebenarnya bukan. `X25519` dan `X25519MLKEM768` bukan dua versi dari satu algoritma yang sama, melainkan dua pendekatan berbeda terhadap masalah yang sama.
+
+## Yang sebenarnya berubah
+
+`X25519` adalah pertukaran kunci eliptik klasik. Kekuatannya berdiri di atas satu asumsi: menghitung diskret logaritma di kurva 25519 itu sulit, bahkan untuk komputer biasa. Aman selama asumsinya bertahan.
+
+`X25519MLKEM768` adalah **hibrida**. Sesi tidak memakai salah satu, melainkan keduanya sekaligus:
+
+1. Kedua belah pihak tetap bertukar kunci `X25519` seperti biasa.
+2. Bersamaan dengan itu, mereka bertukar kunci `ML-KEM-768` — algoritma pasca-kuantum yang distandarkan NIST sebagai FIPS 203 pada 2024.
+3. Kunci sesi akhir diturunkan dari **kedua** rahasia itu, bukan salah satunya.
+
+Grup ini punya kode resmi `0x11EC` di registri TLS. Artinya ini bukan eksperimen buatan sendiri, melainkan jalur yang sudah punya nomor dan diimplementasikan oleh pihak lain.
+
+## Kenapa dua, bukan langsung ML-KEM
+
+Pertanyaan yang wajar: kalau tujuannya pasca-kuantum, kenapa masih membawa `X25519`? Kenapa tidak `ML-KEM` saja?
+
+Karena `ML-KEM` masih muda. Ia disahkan 2024, implementasinya masih diperbaiki, dan sejarah kriptografi penuh contoh algoritma yang terlihat kuat lalu runtuh beberapa tahun kemudian.
+
+Hibrida mengubah bentuk risikonya. Kalau `ML-KEM-768` suatu hari ditemukan cacat, sesi masih dilindungi `X25519` yang sudah bertahan lebih dari satu dekade. Kalau `X25519` yang jatuh — karena komputer kuantum — `ML-KEM-768` yang menahan. Penyerang harus memecah keduanya sekaligus, dan tidak ada satu pun algoritma di dunia ini yang punya dua jalur serangan semacam itu sekaligus.
+
+Yang mendesak bukanlah hari ini. Yang mendesak adalah bahwa lalu lintas bisa **direkam sekarang** dan dibuka nanti. Rekaman itu tidak bisa ditarik kembali, dan konfigurasi yang diganti tahun depan tidak mengubah apa pun pada rekaman tahun ini.
+
+## Yang tidak berubah, dan ini bagian yang jujur
+
+Mengganti grup pertukaran kunci **tidak** membuat situs ini pasca-kuantum sepenuhnya. Perlu disebut terang-terangan, karena bagian inilah yang paling sering dilewatkan dalam tulisan semacam ini.
+
+Sertifikat saya masih ditandatangani dengan algoritma klasik — RSA atau ECDSA. Itu berarti:
+
+| Lapisan | Status setelah perubahan |
+|---|---|
+| Kerahasiaan sesi (key exchange) | Hibrida, tahan terhadap rekam-sekarang-buka-nanti |
+| Autentikasi server (tanda tangan sertifikat) | Masih klasik, belum `ML-DSA` |
+| Integritas data tersimpan | Tidak berubah, ini urusan lain |
+
+Jadi apa yang sebenarnya didapat? Kalau seseorang merekam handshake hari ini dan menyimpannya dua puluh tahun, isi sesi itu tidak bisa dibuka oleh komputer kuantum nanti. Itu satu lapisan yang tertutup.
+
+Yang belum tertutup adalah pemalsuan identitas di masa depan: sertifikat masih bisa dipalsukan oleh mesin yang cukup kuat, karena tanda tangannya masih klasik. Migrasi tanda tangan ke `ML-DSA` adalah pekerjaan terpisah, dan sebagian besar organisasi belum menyentuhnya karena bergantung pada rantai CA yang tidak mereka kendalikan.
+
+Menutup satu lapisan tetap lebih baik daripada tidak menutup apa pun. Asal tidak diklaim sebagai selesai.
+
+## Harga yang dibayar
+
+`ML-KEM` bukan algoritma yang mahal secara komputasi. Biaya sesungguhnya ada di **ukuran**, bukan di CPU:
+
+| Komponen | `X25519` | Tambahan `ML-KEM-768` |
+|---|---|---|
+| Kunci publik | 32 byte | 1.184 byte |
+| Ciphertext / shared secret | 32 byte | 1.088 byte |
+| Pertumbuhan handshake | — | sekitar 1,2 KB |
+
+Untuk halaman web, 1,2 KB itu tidak terasa — biasanya lebih kecil dari satu gambar ikon. Tapi ukuran membawa konsekuensi yang tidak selalu terlihat di metrik aplikasi:
+
+- **ClientHello yang membesar** bisa terpecah ke beberapa segmen TCP, dan perangkat jaringan lama di tengah jalan — TLS inspector, load balancer yang sudah uzur, proxy dengan buffer kecil — adalah tempat pertama yang bermasalah.
+- **QUIC dan UDP** punya batas paket awal 1.200 byte, sehingga handshake membesar harus ditangani khusus. Ini bukan alasan menunda, tapi alasan menguji lebih dulu di jalur yang lewat UDP.
+- **Beban CPU** naik tipis. `ML-KEM` dirancang untuk cepat, dan yang bertambah utamanya hanya satu pertukaran kunci per sesi.
+
+Di setup saya, tidak ada satu pun dari itu yang muncul. Tidak ada klien yang gagal, tidak ada latensi yang bergerak. Tapi saya menyebutkannya karena "di saya aman" bukan bukti bahwa di tempat lain juga aman.
+
+## Memastikan yang terjadi, bukan yang tertulis
+
+Kesalahan paling umum di pekerjaan semacam ini: konfigurasi sudah benar, tapi yang dipakai nginx sebenarnya OpenSSL versi lama yang tidak mengenal nama grup tersebut.
+
+`X25519MLKEM768` baru dikenali OpenSSL 3.5. Kalau nginx di server masih ditautkan ke OpenSSL 3.0 — yang masih bawaan banyak distro — nama itu tidak dikenal. Hasilnya bisa dua: nginx menolak start, atau lebih buruk, diam-diam kembali ke `X25519` dan semua orang merasa sudah migrasi.
+
+Karena itu yang pertama saya periksa bukan konfigurasi, melainkan library-nya:
+
+```bash
+nginx -V 2>&1 | tr ' ' '\n' | grep -i openssl
+```
+
+Setelah itu barulah percaya pada hasil negosiasi, bukan pada baris di berkas:
+
+```
+DevTools → Security → Key exchange: X25519MLKEM768
+```
+
+Panel itu membaca apa yang benar-benar disepakati kedua pihak, bukan apa yang saya tulis di konfigurasi. Selisih antara keduanya adalah sumber kegagalan yang paling sering pada migrasi kriptografi: orang mengubah berkas, melihat tidak ada error, lalu menyimpulkan selesai.
+
+## Jalan kembali
+
+Satu hal yang membuat perubahan ini nyaman: **tidak ada data yang perlu dimigrasi**. Grup pertukaran kunci adalah properti sesi, bukan properti data yang tersimpan. Tidak ada tabel, tidak ada format berkas, tidak ada kunci yang harus dirotasi.
+
+Kalau ada klien yang ternyata bermasalah, rollback-nya cukup menghapus satu nama dari daftar:
+
+```nginx
+ssl_ecdh_curve X25519;
+```
+
+Sesi baru kembali ke perilaku lama, tanpa menyentuh apa pun yang sudah tersimpan. Karena itu perubahan ini layak dikerjakan lebih awal: risikonya kecil, jalur kembalinya jelas, dan manfaatnya baru terasa bertahun-tahun kemudian.
+
+## Penutup
+
+Dari luar, tidak ada yang berubah kemarin. Tampilan sama, kecepatan sama, keluhan pengguna tidak ada.
+
+Tapi ada satu pertanyaan yang jawabannya bergeser: kalau lalu lintas hari ini direkam dan disimpan, apakah isinya masih rahasia ketika mesin yang membukanya sudah ada?
+
+Untuk pertukaran kuncinya, jawabannya sekarang tidak lagi bergantung pada satu asumsi lama. Untuk tanda tangannya, masih.
+
+---
+
+*Latar belakang kenapa inventaris kriptografi harus mendahului migrasi ada di [Semua Data Terenkripsi. Tapi Dengan Algoritma Apa?](/blog/cryptographic-inventory-before-pqc).*
+
+*Catatan teknis seputar arsitektur sistem dan tata kelola keamanan. Tidak dimaksudkan sebagai nasihat hukum maupun jaminan kepatuhan terhadap regulasi tertentu.*
