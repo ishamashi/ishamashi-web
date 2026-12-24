@@ -1,0 +1,110 @@
+---
+title: "Sesi yang Tak Bisa Dihapus, dan Paket NPM Pertama Saya"
+publishedAt: "2026-12-24"
+summary: "DeepSeek Harness hanya bisa mengarsipkan sesi, tidak menghapus. Plugin komunitas menambal itu, tapi masa simpannya terkunci tujuh hari dan rusak di DSH 0.3. Saya fork, perbaiki, lalu rilis ke NPM — paket publik pertama saya."
+tags: ["DeepSeek Harness", "Engineering", "Open Source", "Tools"]
+---
+
+Beberapa hari terakhir saya mengerjakan hal yang berawal dari satu hal sepele: keinginan menghapus sesi di DeepSeek Harness.
+
+DeepSeek Harness tidak menyediakan tombol itu. Yang ada cuma **Archive**, dan arsip hanya menyembunyikan sesi dari daftar — lognya tetap di disk, tetap bisa dipulihkan, tetap ikut menumpuk. Setelah berbulan-bulan dipakai untuk macam-macam percobaan, folder sesinya besar dan tidak ada jalan resmi mengosongkannya.
+
+Butuh sekitar satu hari sampai pekerjaan itu selesai. Bukan karena kodenya rumit, tapi karena ada tiga lapisan yang harus dilewati: masalahnya, plugin orang lain yang sudah menambalnya, dan fakta bahwa perbaikan yang bagus pun tidak berguna kalau orang lain tidak bisa memasangnya.
+
+Ini catatan prosesnya.
+
+## Kenapa
+
+Lapisan pertama: ada plugin komunitas yang sudah menjawab masalah ini — `dsh-plugin-delete-session` dari yycf1. Ia menambahkan hapus dengan konfirmasi, undo, dan recycle bin. Setelah dipasang, tombol yang saya cari akhirnya ada.
+
+Lapisan kedua muncul saat dipakai. Versi upstream terakhir, `1.0.8`, menargetkan DSH 0.2 (`>=0.2.1-rc.2 <0.3.0`), sedangkan saya di 0.3. Akibatnya setiap aksi recycle bin gagal dengan **HTTP 400** — pesan yang tidak menjelaskan apa pun.
+
+Lapisan ketiga soal kebiasaan. Recycle bin-nya menyimpan sesi yang dihapus selama tujuh hari. Angka itu masuk akal sebagai default, tapi ia dibaca dari konfigurasi saat proses start. Mau tiga hari? Edit berkas, mulai ulang DSH. Mau tiga puluh? Sama. Bagi saya yang kadang perlu menyimpan konteks proyek lebih lama, angka itu terasa seperti keputusan orang lain yang tidak bisa saya tanyakan.
+
+Dua hal itu — plugin yang tidak jalan di versi yang saya pakai, dan angka yang tidak bisa diubah tanpa restart — sudah cukup jadi alasan untuk menyentuh kodenya.
+
+Alasan untuk **merilis ke NPM** datang belakangan. Sebenarnya saya bisa menumpuk perbaikan ini di folder lokal dan tidak ada yang tahu. Tapi perbaikan yang berhenti di laptop sendiri cepat atau lambat jadi satu lagi folder yang terbengkalai. Kalau ada orang lain di DSH 0.3 yang menemui 400 yang sama, mereka seharusnya tidak perlu mengulang penelusuran yang sudah saya lakukan. Dan `dsh plugin add` hanya bisa memasang sesuatu yang punya alamat.
+
+## Bagaimana
+
+### Memperbaiki 400 di DSH 0.3
+
+Ini bagian yang paling perlu dijelaskan, karena gejalanya menyesatkan.
+
+Plugin lama masih memanggil `connection.requestRejection`, API yang sudah dihapus setelah migrasi `connection-page-peer`. Method yang tidak ada melempar exception di dalam handler route. Lalu `catch` paling luar menangkap exception itu dan melaporkannya sebagai `bad-request`. Klien menerima kode itu dan menampilkannya sebagai status — tanpa pesan. Yang sampai ke pengguna cuma angka 400.
+
+Perbaikannya bukan menambah penanganan khusus untuk 400, melainkan menghapus pemeriksaan yang sudah tidak pada tempatnya. Route sekarang mendeklarasikan `auth: 'required'` dan membiarkan waterfall `authorize` milik WebServer menjalankan pemeriksaan Host/Origin serta kredensial sebelum handler dipanggil. Handler tidak lagi memeriksa ulang hal yang sama.
+
+`catch` paling luar juga saya pecah: body yang bukan JSON tetap `bad-request`, body yang terlalu besar `too-large`, dan sisanya dikembalikan sebagai error internal yang pesannya ikut tampil di dialog. Hasilnya, kegagalan plugin tidak lagi disamarkan sebagai kesalahan pengguna.
+
+Pelajaran yang saya ambil: `catch` serba bisa yang mengubah semua kegagalan menjadi "permintaan buruk" adalah tempat bug bersembunyi. Selama kode salah dilaporkan sebagai input salah, tidak ada yang akan mencari di bagian yang benar.
+
+### Membuat masa simpan jadi pengaturan
+
+Perubahan intinya: berapa lama sesi yang dihapus disimpan sekarang bisa dipilih dari dialog recycle bin — **3 hari**, **7 hari**, **1 bulan**, atau angka bebas antara 1 sampai 3650.
+
+Ada beberapa keputusan kecil di sekitarnya yang sebenarnya lebih menarik daripada fiturnya:
+
+- **Disimpan ke berkas, bukan ke memori.** Pilihan ditulis ke `$DSH_HOME/session-trash/settings.json`, berlaku tanpa restart. `retentionDays` di baris bundle sekarang hanya nilai awal untuk membuat berkas itu pertama kali.
+- **Ditulis secara atomik.** Nilai ditulis ke berkas sementara lalu di-rename. Kalau berkasnya ditimpa langsung dan penulisan terganggu di tengah jalan, hasilnya bisa kosong atau terpotong, plugin jatuh kembali ke default tujuh hari, lalu mulai membersihkan sesi yang sebenarnya ingin disimpan. Kegagalan diam-diam seperti itu lebih berbahaya daripada crash.
+- **Validasi di host.** Browser mengirim angka; host yang memeriksa bahwa nilainya bilangan bulat dalam rentang dan menolak sisanya dengan kode `bad-retention`.
+- **Setiap entri menyimpan `expiresAt` sendiri.** Masa simpan dicatat saat penghapusan, bukan dibaca dari pengaturan saat pembersihan berjalan. Memperpendek pengaturan tidak mempercepat pembersihan entri lama, dan memperpanjang tidak menghidupkan yang sudah lewat. Kalau aturannya dibaca saat pembersihan, mengubah dari tujuh ke tiga hari akan menghapus entri yang baru berumur sehari — padahal saat dihapus, janjinya tujuh hari.
+- **Pemilihnya ada di dialog recycle bin.** Konfirmasi hapus tetap satu keputusan: ya atau tidak. Menaruh pemilih angka di sana akan mengubah dialog yang mestinya sederhana menjadi panel pengaturan.
+
+### Merilis
+
+Yang membuat sebuah perbaikan layak disebut paket bukan hanya kodenya. Sebelum `npm publish`, saya harus memutuskan beberapa hal yang tidak relevan kalau tujuannya hanya membuat plugin jalan di laptop sendiri.
+
+Nama paket dan id bundle saya ubah menjadi `dsh-plugin-session-trash`. Itu disengaja: dua paket dengan perilaku berbeda tidak seharusnya bertukar identitas diam-diam. Instalasi upstream tidak bisa naik langsung ke fork ini, dan README menjelaskan jalurnya.
+
+Lalu ada hal-hal yang membosankan tapi menentukan: README berbahasa Inggris sebagai default, `LICENSE` MIT yang mencantumkan kedua pemilik hak cipta (yycf1 untuk upstream 1.0.8, saya untuk fork dan port-nya), 20 tes untuk penyimpanan pengaturan, fallback berkas rusak, penolakan nilai di luar rentang, dan kontrak endpoint, serta CI yang menjalankan syntax check, tes, pemeriksaan manifest, dan `npm pack --dry-run`.
+
+Versi yang terbit ada dua:
+
+| Versi | Isi |
+|---|---|
+| `1.1.0` | Port ke DSH 0.3, perbaikan HTTP 400, nama paket baru |
+| `1.2.0` | Masa simpan dinamis (3/7/30 hari atau 1–3650) |
+
+## Apa
+
+Yang didapat orang yang memasangnya:
+
+- **Hapus dengan konfirmasi** dari menu `...` di tiap sesi; barisnya langsung hilang tanpa refresh.
+- **Undo** di notifikasi, dan restore dari recycle bin sebelum kedaluwarsa.
+- **Recycle bin dengan masa simpan dinamis** — 3 hari, 7 hari, 1 bulan, atau 1–3650 hari.
+- **Hapus permanen** langsung dari recycle bin kalau tidak mau menunggu.
+- **Menolak sesi yang masih berjalan** — agent yang sedang `running` tidak dibatalkan diam-diam.
+- **Gagal aman** — kalau salah satu langkah penyalinan gagal, operasi berhenti sebelum menyentuh berkas asli.
+
+Memasangnya:
+
+```sh
+dsh plugin --profile web add dsh-plugin-session-trash
+```
+
+Setelah itu **keluar dan buka ulang DSH**. Bagian host-nya modul ESM, jadi refresh halaman tidak memuat ulang; `Ctrl+Shift+R` juga diperlukan untuk halaman. Butuh DSH 0.3.x, minimal `0.3.0-rc.2`.
+
+Yang perlu diketahui sebelum memasang:
+
+- Ini plugin komunitas, bukan bagian resmi DeepSeek Harness.
+- Bagian tampilan pemilih retensi **belum diuji end-to-end di browser**. Suite tes mencakup sisi host dan kontrak endpoint; rendering pemilih serta alur input angka bebas masih perlu pengecekan manual.
+- Plugin bergantung pada beberapa antarmuka internal DSH (`ctx.sessions.retireScope`, `sessions.detachEntered`, `agents.detachEntered`, primitif `Toast`). Upgrade DSH bisa merusaknya.
+- Scope agent yang idle tetap hidup sampai proses berakhir. Sudah dilepas dari registry sehingga tidak bisa diakses, tapi belum benar-benar ditutup.
+- Asumsinya satu proses: jangan menjalankan beberapa DSH yang berbagi `$DSH_HOME` bersamaan.
+
+Kodenya di [github.com/ishamashi/dsh-plugin-session-trash](https://github.com/ishamashi/dsh-plugin-session-trash), paketnya di [npmjs.com/package/dsh-plugin-session-trash](https://www.npmjs.com/package/dsh-plugin-session-trash).
+
+## Kesimpulan
+
+Rilis ini paket NPM pertama saya, dan yang membuatnya terasa berbeda bukan `npm publish`-nya, melainkan semua yang harus beres sebelum itu bisa dilakukan.
+
+Kode yang jalan di satu mesin bisa hidup dengan nama asal, README setengah jadi, dan tanpa tes — karena hanya saya yang memakainya, dan saya tahu di mana harus melihat. Begitu orang lain bisa memasangnya lewat satu perintah, kode itu harus menjelaskan dirinya sendiri: versi berapa yang kompatibel, apa yang berubah, apa yang belum diuji, dan kapan sebaiknya kembali ke upstream.
+
+Tujuh hari di plugin aslinya bukan keputusan yang salah. Ia hanya titik mulai yang dibuat orang lain pada waktu yang berbeda. Bagi saya ternyata bukan angka yang pas — dan begitu angka itu tersimpan sebagai pengaturan yang tervalidasi, tidak masalah lagi berapa lama angkanya.
+
+Saya belum tahu apakah paket ini akan dipakai siapa pun. Tapi kalau suatu hari ada orang lain di DSH 0.3 yang melihat HTTP 400 yang sama, mereka tidak perlu memulai penelusuran dari nol.
+
+---
+
+*Catatan teknis seputar arsitektur sistem dan perkakas yang dipakai sehari-hari.*
