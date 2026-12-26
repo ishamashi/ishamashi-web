@@ -1,0 +1,84 @@
+---
+title: "551 Unduhan, Nol Star: Cara Membaca Angka NPM"
+publishedAt: "2026-12-26"
+summary: "Paket NPM pertama saya tercatat 551 unduhan dalam seminggu, dengan nol star dan nol issue. Angkanya benar, tapi tidak berarti seperti yang terlihat. Ternyata sepertiganya dari versi placeholder yang tidak seharusnya dipasang siapa pun."
+tags: ["Open Source", "NPM", "Engineering", "Metrics"]
+---
+
+Paket NPM pertama saya, [`dsh-plugin-session-trash`](/blog/paket-npm-pertama-plugin-hapus-sesi), baru berumur beberapa hari. Saat saya menulis ini, angka mingguannya 551 unduhan, dengan nol star, nol fork, dan nol issue di GitHub.
+
+Kedua angka itu tidak saling membantah. Dua-duanya benar. Dan di antara keduanya ada hal yang lebih menarik daripada sekadar apakah paket ini laku atau tidak.
+
+## Angka 551 tidak sesederhana kelihatannya
+
+Saya buka API statistik npm dan melihat rinciannya. Hasilnya seperti ini:
+
+| Tanggal | Unduhan |
+|---|---|
+| 18–21 Des | 0 |
+| 22 Des | 505 |
+| 23 Des | 27 |
+| 24 Des | 19 |
+
+Hampir seluruh angka itu — 505 dari 551 — datang di hari paket ini dipublikasikan. Hari ketika belum ada yang menulis tentangnya, belum ada yang membagikannya, dan nama paketnya pun baru muncul di kartu NPM.
+
+Lalu ada rincian per versi:
+
+| Versi | Unduhan |
+|---|---|
+| `0.0.0-stage` | 165 |
+| `1.1.0` | 200 |
+| `1.2.0` | 186 |
+
+`0.0.0-stage` adalah placeholder yang dibuat sistem penerbitan saat paket sedang disiapkan. Isinya cuma stub. Tidak ada alasan bagi siapa pun untuk memasangnya, dan saya tidak pernah menyebutnya.
+
+Tapi ia diunduh 165 kali dalam seminggu.
+
+Sepertiga dari total unduhan paket saya berasal dari versi yang tidak seharusnya ada di mesin siapa pun. Itu langsung memberi tahu saya bahwa angka ini mustahil dipakai untuk menyimpulkan jumlah pengguna.
+
+## Apa yang sebenarnya dihitung npm
+
+Angka unduhan npm dihitung dari berapa kali tarball paket diambil dari registry. Bukan berapa orang yang memasangnya, bukan berapa mesin yang menjalankannya, dan bukan berapa orang yang membacanya.
+
+Ada beberapa hal yang ikut terhitung di dalamnya:
+
+- mirror registry yang menyinkronkan isi npm;
+- sistem cache dan index yang mengambil metadata atau tarball;
+- CI dan pipeline yang mencoba memasang paket;
+- bot yang memindai paket baru;
+- saya sendiri, kalau menguji pemasangan.
+
+Satu orang yang memasang di tiga mesin bisa menghasilkan lebih dari satu unduhan. Seratus orang yang tidak memasang tidak menghasilkan apa-apa. Di sisi lain, satu scraper bisa menghasilkan puluhan unduhan dalam sehari tanpa pernah tahu paket itu gunanya apa.
+
+Karena itu, satu angka mentah tanpa penyebut hampir tidak berarti. 551 terdengar seperti sebuah jumlah, padahal yang kita punya hanyalah catatan berapa kali sebuah berkas diserahkan.
+
+## Yang lebih jujur untuk dilihat
+
+Kalau tujuannya mengukur apakah paket ini benar-benar dipakai, angka unduhan mingguan bukan pilihan pertama. Yang lebih berguna:
+
+- **Sebaran waktunya.** Lonjakan di hari pertama dan angka kecil setelahnya lebih mirip pola otomasi daripada pola pengguna. Pengguna nyata datang setelah paket itu ditemukan lewat pencarian, tautan, atau percakapan.
+- **Sebaran versinya.** Kalau unduhan menumpuk di placeholder atau versi yang sudah lama ditinggalkan, itu petunjuk bahwa yang mengambil bukan orang yang sedang memasang.
+- **Star, fork, dan issue.** Ketiganya lebih sulit dimanipulasi daripada unduhan, tapi juga lebih sepi. Nol issue belum tentu berarti tidak ada yang memakai — bisa berarti tidak ada yang melaporkan. Dan tentu saja, paket kecil jarang memancing orang untuk memberi star.
+- **Laporan, bukan angka.** Kalau suatu hari ada orang asing masuk ke GitHub dan melaporkan 400 yang sama di DSH 0.3, itu bukti yang jauh lebih kuat daripada seribu unduhan.
+
+Setelah melihat rinciannya, yang saya tahu cuma ini: tarball paket ini diambil orang atau mesin sebanyak 551 kali dalam seminggu. Saya tidak tahu ada berapa manusia di dalamnya, dan sejujurnya saya tidak punya cara mudah untuk mengetahuinya.
+
+## Kenapa tetap berarti
+
+Itu tidak berarti paketnya sia-sia. Ada beberapa hal yang tetap bisa disimpulkan dengan aman.
+
+Pertama, paketnya sekarang ada di tempat yang bisa ditemukan orang. Itu tujuan saya merilisnya sejak awal. Sebelumnya, perbaikan HTTP 400 di DSH 0.3 hanya ada di fork yang tidak dibagikan ke mana-mana.
+
+Kedua, rincian per versi menunjukkan bahwa `1.1.0` dan `1.2.0` diambil lebih banyak daripada placeholder-nya. Artinya, ada lalu lintas yang masuk ke versi yang benar — siapa pun yang melakukannya.
+
+Ketiga, saya jadi belajar membaca statistik paket sebelum memakainya sebagai bahan bicara. Ini pelajaran yang berlaku di luar npm juga: dashboard itu cermin, bukan kebenaran. Semua metrik datang dengan definisi, dan definisi yang tidak dibaca akan menipu.
+
+## Penutup
+
+Saya penasaran seperti apa angka ini sebulan lagi. Mungkin tetap di puluhan per hari, mungkin akan turun. Yang saya harapkan bukan angkanya naik, melainkan satu hal yang tidak bisa dihitung oleh API: ada yang melapor, atau ada yang memperbaiki, atau ada yang bilang bagian retensi dinamisnya menyelamatkan mereka.
+
+Sampai itu terjadi, angka 551 lebih jujur dibaca seperti ini: satu paket yang sudah ada di dunia, dan belum tahu siapa yang peduli.
+
+---
+
+*Paketnya ada di [npmjs.com/package/dsh-plugin-session-trash](https://www.npmjs.com/package/dsh-plugin-session-trash) dan kodenya di [github.com/ishamashi/dsh-plugin-session-trash](https://github.com/ishamashi/dsh-plugin-session-trash).*
