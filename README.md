@@ -1,50 +1,60 @@
 # ishamashi.com
 ![Preview](./public/landing.png)
 
-[![Next.js](https://img.shields.io/badge/Next.js-15-black?style=flat-square&logo=next.js)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-38B2AC?style=flat-square&logo=tailwind-css)](https://tailwindcss.com/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-4-38B2AC?style=flat-square&logo=tailwind-css)](https://tailwindcss.com/)
 [![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?style=flat-square&logo=vercel)](https://vercel.com/)
 
 > **The Digital Headquarters of Icho Ishamashi.**
-> 
+>
 > *Engineering Lead & Technical Consultant.*
 
-This repository houses the source code for my personal portfolio and knowledge base. It marks a strategic shift from a "Developer Portfolio" to a "Consultant's Digital Garden," focusing on high-level architecture, business value, and engineering philosophy.
+This repository holds the source for my personal site and working notes: essays about systems and security, papers with data behind them, and the projects I run. It is built as a consultancy's digital garden rather than a developer portfolio — the pages exist to explain work, not to list tools.
 
 ## 🏗 Architecture & Tech Stack
 
-Built with a focus on **Radical Simplicity** and **SEO Performance**. No heavy client-side frameworks, just pure server-side rendered content where possible.
+Server-rendered content where possible, with client-side code limited to what the UI actually needs.
 
-- **Framework:** [Next.js 15 (App Router)](https://nextjs.org/) - Leveraging React Server Components (RSC).
-- **Styling:** [Tailwind CSS](https://tailwindcss.com/) + [Shadcn/ui](https://ui.shadcn.com/) for a clean, editorial aesthetic.
-- **Content Engine:** MDX (Markdown + JSX) powered by `next-mdx-remote`.
-- **Typography:** Inter (Sans) & JetBrains Mono (Code).
-- **Deployment:** Vercel (Edge Network).
+- **Framework:** Next.js 16 (App Router) with React 19 and Server Components.
+- **Styling:** Tailwind CSS 4 plus shadcn/ui primitives.
+- **Content:** MDX via `next-mdx-remote`, frontmatter via `gray-matter`, code highlighting via `rehype-pretty-code` / `shiki`.
+- **Papers:** server-rendered editorial pages with numbered outline, sticky table of contents, and PDF generation through `pdfkit`.
+- **Typography:** Inter for UI, self-hosted Newsreader for paper and essay body text, monospace for code.
+- **SEO:** per-route metadata, `sitemap.xml`, `robots.txt`, and dynamic Open Graph images.
+- **Deployment:** Vercel, auto-deployed from `main`.
 
 ## ⚡ Key Features
 
-- **Editorial Layout:** A minimalist design system inspired by premium editorial magazines, removing "Agency-style" clutter.
-- **MDX Blog Engine:** Write content in Markdown, render React components inside articles.
-- **Syntax Highlighting:** Beautiful code blocks using `rehype-pretty-code` (VS Code theme).
-- **Dark Mode:** System-aware theme switching via `next-themes`.
-- **SEO Optimized:** Auto-generated `sitemap.xml`, `robots.txt`, and dynamic Open Graph images.
-- **Responsive:** Mobile-first design for all viewports.
+- **Papers:** long-form technical papers with a generated outline, sticky TOC, and a downloadable PDF at `/papers/[slug]/pdf`.
+- **Writing:** MDX articles with syntax highlighting, internal heading anchors, and per-article Open Graph images.
+- **Work:** client case studies (`/clients`) and ventures (`/ventures`) with structured frontmatter.
+- **Homepage:** the latest paper appears as a distinct block above the notes list.
+- **Dark Mode:** system-aware theme switching via `next-themes`.
+- **SEO & Sharing:** dynamic Open Graph images per route, canonical URLs, sitemap and robots.
+- **Responsive:** one column on mobile, editorial two-column layouts from `md` upward.
 
 ## 📂 Project Structure
 
 ```bash
 ├── app/                  # Next.js App Router
-│   ├── blog/             # Blog listing & detail pages
-│   ├── projects/         # Project showcase pages
+│   ├── blog/             # Essay listing & detail pages
+│   ├── clients/          # Client case studies
+│   ├── ventures/         # Projects & ventures
+│   ├── papers/           # Paper listing, [slug] pages, and PDF route
+│   ├── fonts/            # Self-hosted Newsreader woff2
+│   ├── opengraph-image.tsx
 │   └── layout.tsx        # Root layout (Navbar, Footer, SEO)
-├── components/           # React Components
-│   ├── ui/               # Shadcn UI primitives (Button, Card, etc.)
-│   └── ...               # Custom components (Navbar, ModeToggle)
-├── content/              # The Database (MDX Files)
+├── components/           # React components
+│   ├── paper/            # Paper figures (architecture, timeline)
+│   ├── ui/               # shadcn/ui primitives
+│   └── ...               # Navbar, Footer, ModeToggle
+├── content/              # MDX sources
 │   ├── posts/            # Blog articles
-│   └── projects/         # Case studies & portfolio items
-├── lib/                  # Utilities (MDX parsers, formatters)
+│   ├── papers/           # Technical papers
+│   ├── clients/          # Client case studies
+│   └── ventures/         # Venture pages
+├── lib/                  # Content loaders, paper outline/PDF, date helpers, SEO
 └── public/               # Static assets
 ```
 
@@ -52,52 +62,71 @@ Built with a focus on **Radical Simplicity** and **SEO Performance**. No heavy c
 
 To run this project locally:
 
-1.  **Clone the repository**
+1. **Clone the repository**
 
-    ```bash
-    git clone [https://github.com/ishamashi/ishamashi-web.git](https://github.com/ishamashi/ishamashi-web.git)
-    cd ishamashi-web
-    ```
+   ```bash
+   git clone https://github.com/ishamashi/ishamashi-web.git
+   cd ishamashi-web
+   ```
 
-2.  **Install dependencies**
+2. **Install dependencies**
 
-    ```bash
-    npm install
-    ```
+   ```bash
+   npm install
+   ```
 
-3.  **Run the development server**
+3. **Run the development server**
 
-    ```bash
-    npm run dev
-    ```
+   ```bash
+   npm run dev
+   ```
 
-4.  **Open locally**
-    Visit [http://localhost:3000](https://www.google.com/search?q=http://localhost:3000).
+4. **Open locally**
+
+   Visit [http://localhost:3000](http://localhost:3000).
 
 ## 📝 Content Management
 
-Content is managed via the `content/` directory.
+Content lives in `content/` and is picked up at build time.
 
-  - To add a **Project**: Create a `.mdx` file in `content/projects/`.
-  - To add a **Blog Post**: Create a `.mdx` file in `content/posts/`.
+- **Blog post:** `content/posts/<slug>.mdx`
+- **Paper:** `content/papers/<slug>.mdx`
+- **Client:** `content/clients/<slug>.mdx`
+- **Venture:** `content/ventures/<slug>.mdx`
 
-**Frontmatter Example:**
+A blog post uses this frontmatter:
 
 ```yaml
 ---
-title: "Project Title"
-publishedAt: "2025-01-01"
-summary: "A brief description for SEO and preview cards."
-techstack: ["Next.js", "Python"]
-tags: ["Ventures", "Enterprise"]
-impact: ["Reduced costs by 40%", "Scaled to 1M users"]
+title: "Mengubah X25519 ke X25519MLKEM768: Satu Baris, Dua Algoritma"
+publishedAt: "2026-12-22"
+summary: "A short description for cards and search results."
+tags: ["Security", "TLS", "Infrastructure"]
 ---
 ```
 
-## 🤝 Contribution & License
+A paper adds the fields the paper pages render — `subtitle`, `category`, `status`, `keywords`, and `stats`:
 
-This project is open-sourced under the **MIT License**.
-Feel free to fork and use it as a template for your own portfolio, but please credit the original author.
+```yaml
+---
+title: "Mengukur Impresi OOH di Bawah $100 per Unit"
+subtitle: "Dua sensor, satu perangkat: penglihatan dan radio"
+summary: "What the paper is about."
+publishedAt: "2026-12-21"
+category: "Hardware & Edge AI"
+status: "Terbit"
+keywords: ["OOH", "Edge AI", "Raspberry Pi"]
+stats:
+  - value: "15"
+    label: "titik terpasang"
+---
+```
+
+Clients and ventures have their own schemas; copy an existing file as a starting point.
+
+## 📄 License
+
+There is no open-source license file in this repository yet. The source is public for reading and reference; the writing, papers, and images remain the work of Icho Ishamashi. For reuse, contact me first.
 
 -----
 
